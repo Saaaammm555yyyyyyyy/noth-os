@@ -33,7 +33,7 @@ PlasmoidItem {
     }
 
     fullRepresentation: Item {
-        Layout.minimumWidth: label.implicitWidth + 8
+        Layout.minimumWidth: label.implicitWidth + 22
         Layout.preferredWidth: Layout.minimumWidth
         Layout.fillHeight: true
 
@@ -41,7 +41,7 @@ PlasmoidItem {
             id: label
             anchors.verticalCenter: parent.verticalCenter
             anchors.left: parent.left
-            anchors.leftMargin: 4
+            anchors.leftMargin: 8
             text: root.appName !== "" ? root.appName : "Bureau"
             color: "#F2F2F2"
             font.family: "Space Grotesk"

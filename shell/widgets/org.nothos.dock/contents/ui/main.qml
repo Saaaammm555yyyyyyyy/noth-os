@@ -41,7 +41,20 @@ PlasmoidItem {
     // largeur au repos de toutes les icônes + séparateur + corbeille
     readonly property real restWidth: count * (baseSize + gap) + trashWidth
     property real areaWidth: 0
+    // Survol : position brute de la souris, puis position lissée et intensité animée
+    // (le grossissement apparaît / disparaît en douceur au lieu de sauter)
     property real hoverX: -1
+    property real smoothX: 0
+    property real intensity: hoverX >= 0 ? 1 : 0
+    onHoverXChanged: if (hoverX >= 0) smoothX = hoverX
+    Behavior on smoothX {
+        // pas d'animation à l'entrée dans le dock : la vague naît directement sous la souris
+        enabled: root.intensity > 0.05
+        NumberAnimation { duration: 100; easing.type: Easing.OutQuad }
+    }
+    Behavior on intensity {
+        NumberAnimation { duration: 180; easing.type: Easing.OutCubic }
+    }
     property Repeater repeaterRef: null
 
     Plasmoid.backgroundHints: PlasmaCore.Types.NoBackground
@@ -107,6 +120,8 @@ PlasmoidItem {
         property var fallbackIcon
         property bool hovered: false
         radius: width * 0.31
+        antialiasing: true
+        smooth: true
         color: style ? style.bg : root.glassBg
         border.width: !style || style.border ? 1 : 0
         border.color: Qt.rgba(1, 1, 1, 0.14)
@@ -118,7 +133,7 @@ PlasmoidItem {
             height: width
             preferredRendererType: Shape.CurveRenderer
             ShapePath {
-                scale: Qt.size(tile.width * 0.48 / 24, tile.width * 0.48 / 24)
+                scale: Qt.size(tile.width * 0.48 / 24, tile.width * 0.48 / 24)   // constant (tile drawn at base size)
                 fillColor: "transparent"
                 strokeColor: tile.style ? tile.style.fg : "#F2F2F2"
                 strokeWidth: 1.8
@@ -140,10 +155,10 @@ PlasmoidItem {
     // Taille d'une icône selon la distance à la souris, calculée sur la position au repos
     // (centre = position horizontale du centre de l'icône quand rien n'est grossi)
     function sizeAt(center) {
-        if (hoverX < 0 || maxScale <= 1.0)
+        if (intensity <= 0.001 || maxScale <= 1.0)
             return baseSize;
-        const d = (hoverX - center) / (baseSize * 1.25);
-        return baseSize * (1 + (maxScale - 1) * Math.exp(-d * d));
+        const d = (smoothX - center) / (baseSize * 1.25);
+        return baseSize * (1 + (maxScale - 1) * intensity * Math.exp(-d * d));
     }
     function restStart() {
         return (areaWidth - restWidth) / 2;
@@ -169,13 +184,11 @@ PlasmoidItem {
             root.repeaterRef = tasksRepeater;
         }
 
-        // Suit la souris sans bloquer les clics
-        MouseArea {
-            anchors.fill: parent
-            hoverEnabled: true
-            acceptedButtons: Qt.NoButton
-            onPositionChanged: mouse => root.hoverX = mouse.x
-            onExited: root.hoverX = -1
+        // Une seule zone de survol pour tout le dock, en coordonnées fixes
+        HoverHandler {
+            id: dockHover
+            onPointChanged: root.hoverX = hovered ? point.position.x : -1
+            onHoveredChanged: if (!hovered) root.hoverX = -1
         }
 
         // Verre du dock (maquette : rgba(40,40,40,0.4), bordure blanche 14 %, rayon 24)
@@ -217,19 +230,19 @@ PlasmoidItem {
                     height: size
                     anchors.bottom: parent.bottom
 
-                    Behavior on width {
-                        enabled: root.hoverX < 0
-                        NumberAnimation { duration: 140; easing.type: Easing.OutCubic }
-                    }
 
                     function modelIndex() {
                         return tasksModel.makeModelIndex(index);
                     }
 
                     Tile {
-                        anchors.fill: parent
+                        width: root.baseSize
+                        height: root.baseSize
+                        anchors.horizontalCenter: parent.horizontalCenter
+                        anchors.bottom: parent.bottom
                         anchors.bottomMargin: task.bounce
-                        anchors.topMargin: -task.bounce
+                        scale: task.size / root.baseSize
+                        transformOrigin: Item.Bottom
                         style: root.styleFor(task.model.AppId)
                         fallbackIcon: task.model.decoration
                         hovered: mouse.containsMouse
@@ -267,7 +280,6 @@ PlasmoidItem {
                         anchors.fill: parent
                         hoverEnabled: true
                         acceptedButtons: Qt.LeftButton | Qt.MiddleButton | Qt.RightButton
-                        onPositionChanged: m => root.hoverX = task.mapToItem(row.parent, m.x, m.y).x
                         onClicked: m => {
                             const idx = task.modelIndex();
                             if (m.button === Qt.MiddleButton) {
@@ -333,7 +345,12 @@ PlasmoidItem {
                 anchors.bottom: parent.bottom
 
                 Tile {
-                    anchors.fill: parent
+                    width: root.baseSize
+                    height: root.baseSize
+                    anchors.horizontalCenter: parent.horizontalCenter
+                    anchors.bottom: parent.bottom
+                    scale: trash.size / root.baseSize
+                    transformOrigin: Item.Bottom
                     style: ({ bg: root.glassBg, fg: "#F2F2F2", border: true, d: "M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13" })
                 }
 
@@ -347,7 +364,6 @@ PlasmoidItem {
                     id: trashMouse
                     anchors.fill: parent
                     hoverEnabled: true
-                    onPositionChanged: m => root.hoverX = trash.mapToItem(row.parent, m.x, m.y).x
                     onClicked: Qt.openUrlExternally("trash:/")
                 }
             }

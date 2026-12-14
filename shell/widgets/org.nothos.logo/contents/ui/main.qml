@@ -29,8 +29,8 @@ PlasmoidItem {
     }
 
     fullRepresentation: Item {
-        Layout.minimumWidth: 30
-        Layout.preferredWidth: 30
+        Layout.minimumWidth: 36
+        Layout.preferredWidth: 36
         Layout.fillHeight: true
 
         // Logo : 8 points blancs autour d'un point rouge (18 px, comme la maquette)
@@ -38,7 +38,9 @@ PlasmoidItem {
             id: logo
             width: 18
             height: 18
-            anchors.centerIn: parent
+            anchors.verticalCenter: parent.verticalCenter
+            anchors.left: parent.left
+            anchors.leftMargin: 14
             opacity: area.containsMouse ? 1 : 0.92
 
             Repeater {

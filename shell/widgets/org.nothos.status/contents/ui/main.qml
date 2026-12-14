@@ -81,13 +81,14 @@ PlasmoidItem {
     }
 
     fullRepresentation: Item {
-        Layout.minimumWidth: icons.implicitWidth + 8
+        Layout.minimumWidth: icons.implicitWidth + 18
         Layout.preferredWidth: Layout.minimumWidth
         Layout.fillHeight: true
 
         Row {
             id: icons
-            anchors.centerIn: parent
+            anchors.verticalCenter: parent.verticalCenter
+            anchors.right: parent.right
             spacing: 18
 
             // Wi-Fi

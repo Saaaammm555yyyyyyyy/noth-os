@@ -27,13 +27,15 @@ PlasmoidItem {
     }
 
     fullRepresentation: Item {
-        Layout.minimumWidth: clockText.implicitWidth + 16
+        Layout.minimumWidth: clockText.implicitWidth + 32
         Layout.preferredWidth: Layout.minimumWidth
         Layout.fillHeight: true
 
         Text {
             id: clockText
-            anchors.centerIn: parent
+            anchors.verticalCenter: parent.verticalCenter
+            anchors.right: parent.right
+            anchors.rightMargin: 14
             text: root.label
             color: "#F2F2F2"
             font.family: "Doto"
