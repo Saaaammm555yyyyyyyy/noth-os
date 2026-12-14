@@ -1,0 +1,21 @@
+{
+    "KPackageStructure": "Plasma/Applet",
+    "KPlugin": {
+        "Authors": [
+            {
+                "Name": "Noth OS"
+            }
+        ],
+        "Category": "Windows and Tasks",
+        "Description": "Dock façon macOS — Noth OS",
+        "Icon": "preferences-system-windows",
+        "Id": "org.nothos.dock",
+        "License": "GPL-2.0-or-later",
+        "Name": "Dock Noth OS",
+        "Version": "0.2"
+    },
+    "X-Plasma-API-Minimum-Version": "6.0",
+    "X-Plasma-Provides": [
+        "org.kde.plasma.multitasking"
+    ]
+}

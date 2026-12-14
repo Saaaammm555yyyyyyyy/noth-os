@@ -3,8 +3,9 @@
 #  Noth OS — installation (version de développement)
 #  Applique Noth OS sur une installation Fedora KDE Plasma (Plasma 6).
 #
-#  Usage :   bash install.sh            installe ou met à jour
-#            bash install.sh --no-dnf   sans installer de paquets (pas de sudo)
+#  Usage :   bash install.sh               installe ou met à jour
+#            bash install.sh --no-dnf      sans installer de paquets (pas de sudo)
+#            bash install.sh --no-layout   sans toucher à la barre du haut ni au dock
 #
 #  Tout est installé dans ton dossier personnel (~/.local, ~/.config).
 #  Une sauvegarde de tes réglages est faite avant : bash uninstall.sh la restaure.
@@ -17,11 +18,13 @@ CONF="${XDG_CONFIG_HOME:-$HOME/.config}"
 STATE="$DATA/noth-os"
 BACKUP="$STATE/backup"
 USE_DNF=1
+USE_LAYOUT=1
 
 for arg in "$@"; do
     case "$arg" in
         --no-dnf) USE_DNF=0 ;;
-        -h|--help) sed -n '2,12p' "$0"; exit 0 ;;
+        --no-layout) USE_LAYOUT=0 ;;
+        -h|--help) sed -n '2,13p' "$0"; exit 0 ;;
         *) echo "Option inconnue : $arg" >&2; exit 1 ;;
     esac
 done
@@ -61,7 +64,7 @@ if [ -d "$BACKUP" ]; then
     info "Sauvegarde déjà présente (première installation) : je la garde telle quelle."
 else
     mkdir -p "$BACKUP"
-    for f in kdeglobals kwinrc konsolerc kscreenlockerrc plasma-org.kde.plasma.desktop-appletsrc plasmarc; do
+    for f in kdeglobals kwinrc konsolerc kscreenlockerrc plasma-org.kde.plasma.desktop-appletsrc plasmarc plasmashellrc; do
         [ -f "$CONF/$f" ] && cp -a "$CONF/$f" "$BACKUP/$f"
     done
     [ -f "$HOME/.bashrc" ] && cp -a "$HOME/.bashrc" "$BACKUP/bashrc"
@@ -160,10 +163,33 @@ for w in "$REPO"/shell/widgets/*/; do
     fi
 done
 
+# --- Barre du haut et dock ---------------------------------------------------
+if [ "$USE_LAYOUT" -eq 1 ]; then
+    step "Barre du haut et dock"
+    # Les panneaux d'origine sont dans la sauvegarde ; on garde aussi une copie avant chaque remplacement
+    if [ -f "$CONF/plasma-org.kde.plasma.desktop-appletsrc" ] && [ ! -f "$BACKUP/plasma-org.kde.plasma.desktop-appletsrc" ]; then
+        cp -a "$CONF/plasma-org.kde.plasma.desktop-appletsrc" "$BACKUP/"
+    fi
+    if [ -f "$CONF/plasmashellrc" ] && [ ! -f "$BACKUP/plasmashellrc" ]; then
+        cp -a "$CONF/plasmashellrc" "$BACKUP/"
+    fi
+    mkdir -p "$STATE"
+    cp -f "$REPO/theme/icons/noth-logo.svg" "$STATE/noth-logo.svg"
+    LAYOUT_JS="$(sed "s#@ICON@#$STATE/noth-logo.svg#" "$REPO/shell/layout/noth-layout.js")"
+    if gdbus call --session --dest org.kde.plasmashell --object-path /PlasmaShell \
+            --method org.kde.PlasmaShell.evaluateScript "$LAYOUT_JS" >/dev/null 2>&1; then
+        info "Barre du haut et dock en place (l'ancienne barre des tâches est retirée)."
+    else
+        warn "Impossible de modifier les panneaux automatiquement."
+    fi
+else
+    info "Barre du haut et dock ignorés (--no-layout)."
+fi
+
 # Ajoute l'horloge à points sur le bureau si elle n'y est pas déjà
 JS='desktops().forEach(function (d) {
     if (d.widgets("org.nothos.dotclock").length === 0) {
-        d.addWidget("org.nothos.dotclock", 40, 60, 320, 160);
+        d.addWidget("org.nothos.dotclock", 40, 70, 320, 160);
     }
 });'
 if gdbus call --session --dest org.kde.plasmashell --object-path /PlasmaShell \

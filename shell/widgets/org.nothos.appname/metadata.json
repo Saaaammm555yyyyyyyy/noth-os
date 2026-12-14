@@ -1,0 +1,18 @@
+{
+    "KPackageStructure": "Plasma/Applet",
+    "KPlugin": {
+        "Authors": [
+            {
+                "Name": "Noth OS"
+            }
+        ],
+        "Category": "Windows and Tasks",
+        "Description": "Nom de l'application active, pour la barre du haut — Noth OS",
+        "Icon": "window",
+        "Id": "org.nothos.appname",
+        "License": "GPL-2.0-or-later",
+        "Name": "Application active",
+        "Version": "0.2"
+    },
+    "X-Plasma-API-Minimum-Version": "6.0"
+}

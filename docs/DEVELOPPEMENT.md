@@ -1,6 +1,6 @@
 # Développer et tester Noth OS
 
-## Ce qui est en place (version 0.1)
+## Ce qui est en place (version 0.2)
 
 | Partie | Fichiers | Ce que ça fait |
 |---|---|---|
@@ -10,7 +10,15 @@
 | Fenêtres | dans `install.sh` | Boutons à gauche (fermer, réduire, agrandir), effet génie (Magic Lamp) |
 | Terminal | `theme/konsole/`, `theme/fastfetch/`, `theme/shell/prompt.sh` | Profil Konsole Space Mono, invite avec chevron rouge, fastfetch avec le logo à points |
 | Widget | `shell/widgets/org.nothos.dotclock/` | Horloge en matrice de points 5×7 (plasmoïde Plasma 6) |
+| Dock | `shell/widgets/org.nothos.dock/` | Dock centré et flottant : applis épinglées et ouvertes, grossissement, point sous les applis ouvertes, rebond au lancement, clic droit pour épingler, corbeille |
+| Barre du haut | `shell/widgets/org.nothos.appname/`, `org.nothos.menuclock/`, `shell/layout/noth-layout.js` | Logo à points (menu des applications), nom de l'application active, menus de l'application, icônes système, date et heure à points |
 | Outils | `tools/gen_wallpaper.py` | Régénère le fond d'écran |
+
+## Limites connues (v0.2)
+
+- Le grossissement du dock reste dans la hauteur du dock : les icônes ne dépassent pas au-dessus, comme sur macOS. Un vrai dépassement demandera une fenêtre de dock dédiée (prévu plus tard).
+- Les menus de la barre du haut s'affichent pour les applications KDE et Qt. Certaines applications (Firefox, applications GTK) gardent leurs menus dans leur fenêtre.
+- `install.sh` remplace la barre des tâches de KDE. Pour garder la tienne : `bash install.sh --no-layout`. `bash uninstall.sh` remet la barre d'origine.
 
 ## Tester dans la machine virtuelle
 

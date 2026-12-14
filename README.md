@@ -4,7 +4,7 @@
 
 ![Bureau Noth OS](design/maquettes/01-bureau.png)
 
-> **Statut : développement (v0.1, à tester).** Thème, terminal et premier widget pour Fedora KDE Plasma.
+> **Statut : développement (v0.2, à tester).** Thème, terminal, barre du haut, dock et horloge à points pour Fedora KDE Plasma.
 > Projet personnel et indépendant, **sans lien avec Nothing Technology Ltd.** « Nothing » et « Nothing OS » sont des marques de leurs propriétaires.
 
 ---
@@ -197,7 +197,7 @@ Je travaille depuis plusieurs endroits, donc tout doit pouvoir se reconstruire d
 - [x] Terminal : profil Konsole, invite, fastfetch avec le logo à points
 - [x] Premier widget : horloge à points
 - [ ] Construction automatique de l'ISO (GitHub Actions)
-- [ ] Dock et barre de menus façon macOS
+- [x] Barre du haut (logo, application active, menus, heure à points) et dock façon macOS
 - [ ] Widgets : météo, batterie, musique, réglages rapides
 - [ ] Widget écouteurs relié à `nothing-ear`
 - [ ] Widget téléphone relié à KDE Connect

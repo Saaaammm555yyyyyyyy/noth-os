@@ -49,12 +49,23 @@ if [ -d "$BACKUP" ]; then
             info "Restauré : $f"
         fi
     done
+    # Panneaux d'origine (barre des tâches) : le bureau doit être arrêté pendant la copie
+    if [ -f "$BACKUP/plasma-org.kde.plasma.desktop-appletsrc" ]; then
+        info "Restauration des panneaux d'origine (le bureau va redémarrer)…"
+        systemctl --user stop plasma-plasmashell.service >/dev/null 2>&1 || kquitapp6 plasmashell >/dev/null 2>&1 || true
+        sleep 2
+        cp -a "$BACKUP/plasma-org.kde.plasma.desktop-appletsrc" "$CONF/"
+        [ -f "$BACKUP/plasmashellrc" ] && cp -a "$BACKUP/plasmashellrc" "$CONF/"
+        systemctl --user start plasma-plasmashell.service >/dev/null 2>&1 || (kstart plasmashell >/dev/null 2>&1 &)
+        sleep 3
+    fi
     # Réapplique ce qui était actif avant l'installation
     scheme="$(kreadconfig6 --file "$CONF/kdeglobals" --group General --key ColorScheme 2>/dev/null || true)"
     plasma-apply-colorscheme "${scheme:-BreezeLight}" >/dev/null 2>&1 || true
     dtheme="$(kreadconfig6 --file "$CONF/plasmarc" --group Theme --key name 2>/dev/null || true)"
     plasma-apply-desktoptheme "${dtheme:-default}" >/dev/null 2>&1 || true
     if [ -f "$BACKUP/plasma-org.kde.plasma.desktop-appletsrc" ]; then
+        # (le fond d'écran d'origine est dans les panneaux restaurés ; on le réapplique par sécurité)
         img="$(grep -m1 '^Image=' "$BACKUP/plasma-org.kde.plasma.desktop-appletsrc" | cut -d= -f2- | sed 's#^file://##')"
         [ -n "$img" ] && plasma-apply-wallpaperimage "$img" >/dev/null 2>&1 || true
     fi
