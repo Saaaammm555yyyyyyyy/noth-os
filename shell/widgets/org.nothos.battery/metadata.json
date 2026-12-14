@@ -1,0 +1,18 @@
+{
+    "KPackageStructure": "Plasma/Applet",
+    "KPlugin": {
+        "Authors": [
+            {
+                "Name": "Noth OS"
+            }
+        ],
+        "Category": "System Information",
+        "Description": "Batterie en anneau de points — Noth OS",
+        "Icon": "battery",
+        "Id": "org.nothos.battery",
+        "License": "GPL-2.0-or-later",
+        "Name": "Batterie",
+        "Version": "0.3"
+    },
+    "X-Plasma-API-Minimum-Version": "6.0"
+}

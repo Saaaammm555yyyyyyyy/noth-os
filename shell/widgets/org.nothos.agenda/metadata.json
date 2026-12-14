@@ -1,0 +1,18 @@
+{
+    "KPackageStructure": "Plasma/Applet",
+    "KPlugin": {
+        "Authors": [
+            {
+                "Name": "Noth OS"
+            }
+        ],
+        "Category": "Date and Time",
+        "Description": "Prochain rendez-vous — Noth OS",
+        "Icon": "view-calendar",
+        "Id": "org.nothos.agenda",
+        "License": "GPL-2.0-or-later",
+        "Name": "Agenda",
+        "Version": "0.3"
+    },
+    "X-Plasma-API-Minimum-Version": "6.0"
+}

@@ -1,0 +1,18 @@
+{
+    "KPackageStructure": "Plasma/Applet",
+    "KPlugin": {
+        "Authors": [
+            {
+                "Name": "Noth OS"
+            }
+        ],
+        "Category": "Multimedia",
+        "Description": "Lecteur de musique (MPRIS) — Noth OS",
+        "Icon": "media-playback-start",
+        "Id": "org.nothos.music",
+        "License": "GPL-2.0-or-later",
+        "Name": "Musique",
+        "Version": "0.3"
+    },
+    "X-Plasma-API-Minimum-Version": "6.0"
+}

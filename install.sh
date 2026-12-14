@@ -75,11 +75,18 @@ fi
 # --- Paquets -----------------------------------------------------------------
 step "Paquets"
 if [ "$USE_DNF" -eq 1 ]; then
-    if ! command -v fastfetch >/dev/null 2>&1; then
-        info "Installation de fastfetch (ton mot de passe peut être demandé)…"
-        sudo dnf install -y fastfetch
+    # fastfetch : terminal ; kde-connect : téléphone ; brightnessctl : luminosité ;
+    # elisa-player, kwrite, kamoso : Musique, Notes et Appareil photo du dock
+    PKGS=(fastfetch kde-connect brightnessctl elisa-player kwrite kamoso)
+    TODO=()
+    for p in "${PKGS[@]}"; do
+        rpm -q "$p" >/dev/null 2>&1 || TODO+=("$p")
+    done
+    if [ "${#TODO[@]}" -gt 0 ]; then
+        info "Installation de : ${TODO[*]} (ton mot de passe peut être demandé)…"
+        sudo dnf install -y "${TODO[@]}" || warn "Certains paquets n'ont pas pu être installés : je continue."
     else
-        info "fastfetch déjà installé."
+        info "Paquets déjà installés."
     fi
 else
     info "Ignoré (--no-dnf)."
@@ -186,17 +193,13 @@ else
     info "Barre du haut et dock ignorés (--no-layout)."
 fi
 
-# Ajoute l'horloge à points sur le bureau si elle n'y est pas déjà
-JS='desktops().forEach(function (d) {
-    if (d.widgets("org.nothos.dotclock").length === 0) {
-        d.addWidget("org.nothos.dotclock", 40, 70, 320, 160);
-    }
-});'
+# --- Widgets du bureau -------------------------------------------------------
+step "Widgets du bureau (disposition de la maquette)"
 if gdbus call --session --dest org.kde.plasmashell --object-path /PlasmaShell \
-        --method org.kde.PlasmaShell.evaluateScript "$JS" >/dev/null 2>&1; then
-    info "Horloge à points ajoutée sur le bureau."
+        --method org.kde.PlasmaShell.evaluateScript "$(cat "$REPO/shell/layout/noth-desktop.js")" >/dev/null 2>&1; then
+    info "Horloge, météo, batterie, musique, téléphone, réglages rapides, agenda, écouteurs."
 else
-    warn "Ajoute l'horloge à la main : clic droit sur le bureau → Ajouter des widgets → « Horloge à points »."
+    warn "Ajoute les widgets à la main : clic droit sur le bureau → Ajouter des widgets → « Noth OS »."
 fi
 
 # --- Fin ---------------------------------------------------------------------

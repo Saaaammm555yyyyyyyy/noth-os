@@ -1,0 +1,18 @@
+{
+    "KPackageStructure": "Plasma/Applet",
+    "KPlugin": {
+        "Authors": [
+            {
+                "Name": "Noth OS"
+            }
+        ],
+        "Category": "System Information",
+        "Description": "Wi-Fi, Bluetooth, thème, luminosité — Noth OS",
+        "Icon": "configure",
+        "Id": "org.nothos.quicksettings",
+        "License": "GPL-2.0-or-later",
+        "Name": "Réglages rapides",
+        "Version": "0.3"
+    },
+    "X-Plasma-API-Minimum-Version": "6.0"
+}

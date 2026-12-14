@@ -1,6 +1,9 @@
 # Développer et tester Noth OS
 
-## Ce qui est en place (version 0.2)
+## Ce qui est en place (version 0.3)
+
+![Rendu du bureau v0.3](images/rendu-bureau-v0.3.png)
+
 
 | Partie | Fichiers | Ce que ça fait |
 |---|---|---|
@@ -14,7 +17,22 @@
 | Barre du haut | `shell/widgets/org.nothos.appname/`, `org.nothos.menuclock/`, `shell/layout/noth-layout.js` | Logo à points (menu des applications), nom de l'application active, menus de l'application, icônes système, date et heure à points |
 | Outils | `tools/gen_wallpaper.py` | Régénère le fond d'écran |
 
-## Limites connues (v0.2)
+### Widgets du bureau : données réelles ou à venir
+
+| Widget | Réel dès maintenant | À venir |
+|---|---|---|
+| Horloge à points | heure et date | — |
+| Météo | température, ciel, min/max (Open-Meteo, Paris par défaut) | choix de la ville dans un menu |
+| Batterie | pourcentage et charge (« SECTEUR » sur un PC sans batterie ou une VM) | — |
+| Musique | titre, artiste, pochette, lecture/pause/suivant du lecteur actif (MPRIS) | — |
+| Téléphone | nom, connexion et batterie via KDE Connect ; cloche → KDE Connect | point d'accès et mode sonnerie appliqués au téléphone (étape 4) |
+| Réglages rapides | Wi-Fi, Bluetooth, thème sombre, luminosité (portable) | « Concentré » expérimental |
+| Agenda | date du jour | vrais rendez-vous |
+| Écouteurs | appareil et connexion Bluetooth | batterie G/D et mode anti-bruit via `nothing-ear` (étape 4) |
+
+Pour le téléphone : installe **KDE Connect** sur ton Nothing Phone (Play Store) et appaire-le avec le PC (même réseau Wi-Fi).
+
+## Limites connues (v0.3)
 
 - Le grossissement du dock reste dans la hauteur du dock : les icônes ne dépassent pas au-dessus, comme sur macOS. Un vrai dépassement demandera une fenêtre de dock dédiée (prévu plus tard).
 - Les menus de la barre du haut s'affichent pour les applications KDE et Qt. Certaines applications (Firefox, applications GTK) gardent leurs menus dans leur fenêtre.

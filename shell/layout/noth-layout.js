@@ -26,7 +26,7 @@ bar.addWidget("org.nothos.menuclock");
 // --- Dock -----------------------------------------------------------------
 var dock = new Panel;
 dock.location = "bottom";
-dock.height = 76;
+dock.height = 84;
 dock.alignment = "center";
 dock.lengthMode = "fit";
 dock.floating = true;

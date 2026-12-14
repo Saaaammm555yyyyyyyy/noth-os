@@ -1,0 +1,18 @@
+{
+    "KPackageStructure": "Plasma/Applet",
+    "KPlugin": {
+        "Authors": [
+            {
+                "Name": "Noth OS"
+            }
+        ],
+        "Category": "Environment and Weather",
+        "Description": "Météo du jour en police à points — Noth OS",
+        "Icon": "weather-clouds",
+        "Id": "org.nothos.weather",
+        "License": "GPL-2.0-or-later",
+        "Name": "Météo",
+        "Version": "0.3"
+    },
+    "X-Plasma-API-Minimum-Version": "6.0"
+}

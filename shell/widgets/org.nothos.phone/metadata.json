@@ -1,0 +1,18 @@
+{
+    "KPackageStructure": "Plasma/Applet",
+    "KPlugin": {
+        "Authors": [
+            {
+                "Name": "Noth OS"
+            }
+        ],
+        "Category": "System Information",
+        "Description": "Nothing Phone via KDE Connect — Noth OS",
+        "Icon": "smartphone",
+        "Id": "org.nothos.phone",
+        "License": "GPL-2.0-or-later",
+        "Name": "Téléphone",
+        "Version": "0.3"
+    },
+    "X-Plasma-API-Minimum-Version": "6.0"
+}

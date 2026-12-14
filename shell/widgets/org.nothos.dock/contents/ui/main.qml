@@ -11,6 +11,7 @@ pragma ComponentBehavior: Bound
  */
 import QtQuick
 import QtQuick.Layouts
+import QtQuick.Shapes
 import org.kde.plasma.plasmoid
 import org.kde.plasma.core as PlasmaCore
 import org.kde.plasma.extras as PlasmaExtras
@@ -25,7 +26,7 @@ PlasmoidItem {
     readonly property color accent: "#E3242B"
 
     // Géométrie : les icônes grandissent vers le haut, dans l'épaisseur du panneau
-    readonly property real maxScale: Plasmoid.configuration.magnification ? 1.45 : 1.0
+    readonly property real maxScale: Plasmoid.configuration.magnification ? 1.3 : 1.0
     readonly property real dotZone: 12
     readonly property real baseSize: Math.max(24, Math.floor((height - dotZone - 4) / maxScale))
     readonly property real gap: Math.round(baseSize * 0.18)
@@ -66,6 +67,67 @@ PlasmoidItem {
         onLauncherListChanged: {
             if (Plasmoid.configuration.launchers.join("|") !== launcherList.join("|"))
                 Plasmoid.configuration.launchers = launcherList;
+        }
+    }
+
+    // Tuiles comme dans la maquette : blanc (Fichiers, Réglages), rouge (Musique),
+    // noir (Terminal), verre (le reste). Applications inconnues : leur icône dans une tuile de verre.
+    readonly property var glassBg: Qt.rgba(1, 1, 1, 0.08)
+    function styleFor(appId) {
+        const id = (appId || "").toLowerCase();
+        const has = k => id.indexOf(k) !== -1;
+        if (has("dolphin") || has("nautilus") || has("files"))
+            return { bg: "#F2F2F2", fg: "#0C0C0C", border: false, d: "M3 6.5A1.5 1.5 0 0 1 4.5 5H9l2 2.5h8.5A1.5 1.5 0 0 1 21 9v9.5a1.5 1.5 0 0 1-1.5 1.5h-15A1.5 1.5 0 0 1 3 18.5z" };
+        if (has("systemsettings") || has("settings"))
+            return { bg: "#F2F2F2", fg: "#0C0C0C", border: false, d: "M9 12a3 3 0 1 0 6 0a3 3 0 1 0-6 0M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9 7 7M17 17l2.1 2.1M4.9 19.1 7 17M17 7l2.1-2.1" };
+        if (has("elisa") || has("spotify") || has("music") || has("rhythmbox") || has("amarok"))
+            return { bg: root.accent, fg: "#FFFFFF", border: false, d: "M9 18V5l11-2v13M3 18a3 3 0 1 0 6 0a3 3 0 1 0-6 0M14 16a3 3 0 1 0 6 0a3 3 0 1 0-6 0" };
+        if (has("konsole") || has("terminal") || has("kitty") || has("alacritty"))
+            return { bg: "#0C0C0C", fg: "#F2F2F2", border: true, d: "m5 8 4 4-4 4M12 17h7" };
+        if (has("firefox") || has("chrom") || has("browser") || has("brave") || has("epiphany") || has("falkon"))
+            return { bg: root.glassBg, fg: "#F2F2F2", border: true, d: "M3 12a9 9 0 1 0 18 0a9 9 0 1 0-18 0M3 12h18M12 3c2.5 2.8 2.5 15.2 0 18M12 3c-2.5 2.8-2.5 15.2 0 18" };
+        if (has("kate") || has("kwrite") || has("notes") || has("marknote") || has("gedit"))
+            return { bg: root.glassBg, fg: "#F2F2F2", border: true, d: "M7 3h10a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2zM9 8h6M9 12h6M9 16h3" };
+        if (has("kamoso") || has("camera") || has("snapshot") || has("cheese"))
+            return { bg: root.glassBg, fg: "#F2F2F2", border: true, d: "M4 8h3l2-3h6l2 3h3v11H4zM8.5 13a3.5 3.5 0 1 0 7 0a3.5 3.5 0 1 0-7 0" };
+        if (has("discover"))
+            return { bg: root.glassBg, fg: "#F2F2F2", border: true, d: "M5 8h14l-1 12H6zM9 8V6a3 3 0 0 1 6 0v2" };
+        return null;
+    }
+
+    component Tile: Rectangle {
+        id: tile
+        property var style: null
+        property var fallbackIcon
+        property bool hovered: false
+        radius: width * 0.31
+        color: style ? style.bg : root.glassBg
+        border.width: !style || style.border ? 1 : 0
+        border.color: Qt.rgba(1, 1, 1, 0.14)
+
+        Shape {
+            visible: tile.style !== null
+            anchors.centerIn: parent
+            width: tile.width * 0.48
+            height: width
+            preferredRendererType: Shape.CurveRenderer
+            ShapePath {
+                scale: Qt.size(tile.width * 0.48 / 24, tile.width * 0.48 / 24)
+                fillColor: "transparent"
+                strokeColor: tile.style ? tile.style.fg : "#F2F2F2"
+                strokeWidth: 1.8
+                capStyle: ShapePath.RoundCap
+                joinStyle: ShapePath.RoundJoin
+                PathSvg { path: tile.style ? tile.style.d : "" }
+            }
+        }
+        Kirigami.Icon {
+            visible: tile.style === null
+            anchors.centerIn: parent
+            width: tile.width * 0.62
+            height: width
+            source: tile.fallbackIcon
+            active: tile.hovered
         }
     }
 
@@ -145,13 +207,13 @@ PlasmoidItem {
                         return tasksModel.makeModelIndex(index);
                     }
 
-                    Kirigami.Icon {
-                        id: icon
+                    Tile {
                         anchors.fill: parent
                         anchors.bottomMargin: task.bounce
                         anchors.topMargin: -task.bounce
-                        source: task.model.decoration
-                        active: mouse.containsMouse
+                        style: root.styleFor(task.model.AppId)
+                        fallbackIcon: task.model.decoration
+                        hovered: mouse.containsMouse
                     }
 
                     // Point sous les applications ouvertes
@@ -251,10 +313,9 @@ PlasmoidItem {
                 height: size
                 anchors.bottom: parent.bottom
 
-                Kirigami.Icon {
+                Tile {
                     anchors.fill: parent
-                    source: "user-trash"
-                    active: trashMouse.containsMouse
+                    style: ({ bg: root.glassBg, fg: "#F2F2F2", border: true, d: "M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13" })
                 }
 
                 PlasmaCore.ToolTipArea {
