@@ -1,2 +1,193 @@
-# noth-os
-OS Nothing, avec un noyau Linux
+# Noth OS
+
+> Un système d'exploitation de bureau minimaliste, monochrome et « à points », inspiré du design de Nothing OS sur téléphone et de l'ergonomie de macOS.
+
+![Bureau Noth OS](design/maquettes/01-bureau.png)
+
+> **Statut : conception.** Les maquettes sont terminées ; le développement commence.
+> Projet personnel et indépendant, **sans lien avec Nothing Technology Ltd.** « Nothing » et « Nothing OS » sont des marques de leurs propriétaires.
+
+---
+
+## Sommaire
+
+1. [L'idée](#lidée)
+2. [Aperçu des maquettes](#aperçu-des-maquettes)
+3. [Charte graphique](#charte-graphique)
+4. [Fonctionnalités prévues](#fonctionnalités-prévues)
+5. [Approche technique](#approche-technique)
+6. [Structure du dépôt](#structure-du-dépôt)
+7. [Environnement de test](#environnement-de-test)
+8. [Feuille de route](#feuille-de-route)
+9. [Inspirations et crédits](#inspirations-et-crédits)
+
+---
+
+## L'idée
+
+Retrouver sur ordinateur l'esthétique des téléphones Nothing : fond noir, typographie en matrice de points, blanc pur et une seule couleur d'accent rouge. Le tout avec la fluidité et les habitudes d'un Mac :
+
+- un **dock** en bas qui grossit sous le curseur, avec rebond au lancement et réduction des fenêtres « façon génie » ;
+- une **barre de menus** en haut avec le menu de l'application active ;
+- des **widgets** sur le bureau, comme sur le téléphone ;
+- une intégration poussée avec **mon téléphone Nothing Phone (1)** et **mes écouteurs Nothing Ear** : batterie, notifications, partage de connexion, caméra du téléphone utilisée comme webcam.
+
+L'utilisateur ne voit jamais la mécanique en dessous : tout ce qui s'affiche est conçu pour Noth OS.
+
+---
+
+## Aperçu des maquettes
+
+> Captures de la maquette interactive. Les titres en police à points (Doto) y apparaissent dans une police de remplacement : l'horloge et les icônes à points sont, elles, fidèles.
+
+### Bureau
+Widgets (horloge à points, météo, batterie, musique, téléphone, écouteurs), réglages rapides, notification venue du téléphone, fenêtre Fichiers et dock.
+
+![Bureau](design/maquettes/01-bureau.png)
+
+### Écran de verrouillage et lanceur
+
+| Écran de verrouillage | Lanceur (façon Spotlight) |
+|---|---|
+| ![Écran de verrouillage](design/maquettes/02-verrouillage.png) | ![Lanceur](design/maquettes/03-lanceur.png) |
+
+### Applications
+
+| Terminal | Réglages |
+|---|---|
+| ![Terminal](design/maquettes/04-terminal.png) | ![Réglages](design/maquettes/05-reglages.png) |
+
+| Musique | Notes |
+|---|---|
+| ![Musique](design/maquettes/06-musique.png) | ![Notes](design/maquettes/07-notes.png) |
+
+| Navigateur | Appareil photo |
+|---|---|
+| ![Navigateur](design/maquettes/08-navigateur.png) | ![Appareil photo](design/maquettes/09-appareil-photo.png) |
+
+---
+
+## Charte graphique
+
+### Couleurs
+
+| Rôle | Valeur |
+|---|---|
+| Fond | `#0C0C0C` + grille de points `#3A3A3A` (pas de 18 px) |
+| Texte principal | `#F2F2F2` |
+| Texte secondaire | `#C8C8C8`, `#9A9A9A`, `#8A8A8A` |
+| Accent (unique) | `#E3242B`, à utiliser avec parcimonie : bouton fermer, point actif, alerte |
+| Verre fumé (widgets, dock, notifications) | fond `rgba(40,40,40,0.4)`, flou `20px`, saturation `150%`, bordure `rgba(255,255,255,0.14)` |
+| Fenêtres | fond `rgba(20,20,20,0.72)`, même flou et même bordure |
+
+### Typographie
+
+| Usage | Police |
+|---|---|
+| Heure, titres, chiffres | **Doto** (matrice de points) |
+| Interface et texte | **Space Grotesk** |
+| Terminal et code | **Space Mono** |
+
+Les trois polices sont libres (Google Fonts).
+
+### Formes et règles
+
+- Rayons : widgets 28 px, fenêtres 22 px, dock 24 px, boutons en pilule.
+- Boutons de fenêtre : trois ronds de 13 px (fermer en rouge, les deux autres en contour gris).
+- Les jauges (batterie, progression, volume) sont faites de **points**, jamais de barres pleines.
+- Une seule couleur d'accent à l'écran à la fois ; tout le reste est en niveaux de gris.
+- Pas d'emoji ni de dégradés décoratifs : seulement des icônes au trait et des points.
+
+---
+
+## Fonctionnalités prévues
+
+### Bureau et fenêtres
+- Dock centré façon macOS : grossissement en vague, nom de l'app au survol, rebond au lancement, point sous les apps ouvertes, fenêtres réduites rangées à côté de la corbeille.
+- Animations de fermeture et de réduction vers le dock.
+- Barre de menus avec le nom de l'application active, Wi-Fi, batterie et heure à points.
+- Lanceur de recherche (apps, fichiers, calculs).
+
+### Widgets
+- Horloge en matrice de points, météo, batterie, lecteur de musique.
+- **Écouteurs Nothing Ear** : batterie gauche/droite en anneaux de points, connexion, mode anti-bruit / transparence.
+- **Téléphone Nothing Phone (1)** : batterie, notifications, point d'accès, mode de sonnerie (son / vibreur / silencieux).
+
+### Applications maison
+Fichiers, Terminal, Réglages, Musique, Notes, Navigateur, Appareil photo (avec choix entre la caméra du PC et celle du téléphone).
+
+---
+
+## Approche technique
+
+Noth OS n'est pas écrit à partir de zéro : un noyau **Linux** gère le matériel et les pilotes, de façon invisible, comme pour Android, ChromeOS ou SteamOS. Tout le travail porte sur ce que l'utilisateur voit.
+
+| Brique | Choix envisagé |
+|---|---|
+| Base | Linux + **KDE Plasma** (menu global, effet Magic Lamp, widgets QML), puis remplacement progressif des éléments par un shell maison |
+| Widgets et shell | QML / Qt (KDE Plasma) |
+| Écouteurs Nothing | [`nothing-ear`](https://github.com/pedrordgs/nothing-ear) ou protocole RFCOMM rétro-ingénié par la communauté |
+| Téléphone | [KDE Connect](https://kdeconnect.kde.org) : notifications, batterie, réponses aux messages |
+| Point d'accès et mode sonnerie | Automatisation côté téléphone (Tasker + Shizuku) déclenchée depuis le PC |
+| Caméra du téléphone | [`scrcpy`](https://github.com/Genymobile/scrcpy) `--video-source=camera` + `v4l2loopback` (webcam virtuelle) |
+| Image d'installation | Recette d'ISO construite automatiquement par GitHub Actions |
+
+---
+
+## Structure du dépôt
+
+```
+noth-os/
+├── README.md
+├── design/
+│   └── maquettes/   → captures des maquettes
+├── shell/           → widgets, dock, barre de menus (QML)
+├── theme/           → couleurs, polices, fond d'écran à points, icônes
+├── scripts/         → installation, scrcpy, nothing-ear, KDE Connect
+└── iso/             → recette de l'image d'installation
+```
+
+---
+
+## Environnement de test
+
+Je travaille depuis plusieurs endroits, donc tout doit pouvoir se reconstruire depuis ce dépôt.
+
+1. **Synchroniser** : `git pull` en arrivant, `git push` en partant.
+2. **Tester en machine virtuelle** : VirtualBox (Windows, Mac, Linux) ou virt-manager / QEMU (Linux).
+3. **Construire l'ISO automatiquement** : GitHub Actions fabrique l'image à chaque `push`, à télécharger depuis l'onglet *Actions*.
+4. **Tester sur du vrai matériel** : copier l'ISO sur une clé **Ventoy** et démarrer dessus (utile pour le Wi-Fi, le Bluetooth, les écouteurs et le téléphone).
+
+---
+
+## Feuille de route
+
+- [x] Maquette du bureau et des widgets
+- [x] Maquettes des applications : Terminal, Réglages, Musique, Notes, Navigateur, Appareil photo
+- [x] Écran de verrouillage et lanceur
+- [x] Choix du nom : **Noth OS**
+- [ ] Mettre en place le dépôt, la machine virtuelle et la construction automatique de l'ISO
+- [ ] Installer KDE Plasma et appliquer le thème (couleurs, polices, fond à points)
+- [ ] Dock et barre de menus façon macOS
+- [ ] Widgets : horloge à points, météo, batterie, musique
+- [ ] Widget écouteurs relié à `nothing-ear`
+- [ ] Widget téléphone relié à KDE Connect
+- [ ] Bascule caméra PC / téléphone avec `scrcpy`
+- [ ] Applications maison
+- [ ] Première ISO installable
+
+---
+
+## Inspirations et crédits
+
+- Le design de **Nothing OS** sur téléphone.
+- Concept vidéo *« Nothing OS for Desktop / NOTHING DEX »* de **User 07**, utilisé comme inspiration seulement (les designs de cette vidéo appartiennent à leur auteur).
+- *« Nothing OS Recreated on Arch Linux »* de **vxs** (Hyprland).
+- [nothing-kde-widgets](https://github.com/jaxparrow07/nothing-kde-widgets) de **jaxparrow07**.
+- *« Linux Nothing OS styled dots »* de **LATIOSAMV**.
+
+---
+
+## Licence
+
+À définir.
