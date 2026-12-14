@@ -1,0 +1,180 @@
+#!/usr/bin/env bash
+# =============================================================================
+#  Noth OS — installation (version de développement)
+#  Applique Noth OS sur une installation Fedora KDE Plasma (Plasma 6).
+#
+#  Usage :   bash install.sh            installe ou met à jour
+#            bash install.sh --no-dnf   sans installer de paquets (pas de sudo)
+#
+#  Tout est installé dans ton dossier personnel (~/.local, ~/.config).
+#  Une sauvegarde de tes réglages est faite avant : bash uninstall.sh la restaure.
+# =============================================================================
+set -euo pipefail
+
+REPO="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+DATA="${XDG_DATA_HOME:-$HOME/.local/share}"
+CONF="${XDG_CONFIG_HOME:-$HOME/.config}"
+STATE="$DATA/noth-os"
+BACKUP="$STATE/backup"
+USE_DNF=1
+
+for arg in "$@"; do
+    case "$arg" in
+        --no-dnf) USE_DNF=0 ;;
+        -h|--help) sed -n '2,12p' "$0"; exit 0 ;;
+        *) echo "Option inconnue : $arg" >&2; exit 1 ;;
+    esac
+done
+
+# --- Affichage ---------------------------------------------------------------
+RED=$'\e[38;2;227;36;43m'; DIM=$'\e[90m'; BOLD=$'\e[1m'; RST=$'\e[0m'
+step() { printf '\n%s●%s %s%s%s\n' "$RED" "$RST" "$BOLD" "$*" "$RST"; }
+info() { printf '  %s%s%s\n' "$DIM" "$*" "$RST"; }
+warn() { printf '  %s! %s%s\n' "$RED" "$*" "$RST"; }
+
+printf '\n%s  ●   ●   ●%s\n%s  ●   %s●%s   ●%s     %sNoth OS%s — installation\n%s  ●   ●   ●%s\n' \
+    "$BOLD" "$RST" "$BOLD" "$RED" "$BOLD" "$RST" "$BOLD" "$RST" "$BOLD" "$RST"
+
+# --- Vérifications -----------------------------------------------------------
+step "Vérification du système"
+if [ "$(id -u)" -eq 0 ]; then
+    warn "Lance ce script avec ton utilisateur normal, pas avec sudo."
+    exit 1
+fi
+if ! grep -qi '^ID=fedora' /etc/os-release 2>/dev/null; then
+    warn "Ce script est prévu pour Fedora. Je continue, mais certaines étapes peuvent échouer."
+fi
+missing=()
+for cmd in kwriteconfig6 plasma-apply-colorscheme plasma-apply-wallpaperimage kpackagetool6 gdbus fc-cache; do
+    command -v "$cmd" >/dev/null 2>&1 || missing+=("$cmd")
+done
+if [ "${#missing[@]}" -gt 0 ]; then
+    warn "Commandes introuvables : ${missing[*]}"
+    warn "Il faut une session KDE Plasma 6 (Fedora KDE Plasma Desktop)."
+    exit 1
+fi
+info "Fedora KDE Plasma détecté."
+
+# --- Sauvegarde --------------------------------------------------------------
+step "Sauvegarde de tes réglages actuels"
+if [ -d "$BACKUP" ]; then
+    info "Sauvegarde déjà présente (première installation) : je la garde telle quelle."
+else
+    mkdir -p "$BACKUP"
+    for f in kdeglobals kwinrc konsolerc kscreenlockerrc plasma-org.kde.plasma.desktop-appletsrc plasmarc; do
+        [ -f "$CONF/$f" ] && cp -a "$CONF/$f" "$BACKUP/$f"
+    done
+    [ -f "$HOME/.bashrc" ] && cp -a "$HOME/.bashrc" "$BACKUP/bashrc"
+    date -Iseconds > "$BACKUP/date"
+    info "Sauvegarde dans $BACKUP"
+fi
+
+# --- Paquets -----------------------------------------------------------------
+step "Paquets"
+if [ "$USE_DNF" -eq 1 ]; then
+    if ! command -v fastfetch >/dev/null 2>&1; then
+        info "Installation de fastfetch (ton mot de passe peut être demandé)…"
+        sudo dnf install -y fastfetch
+    else
+        info "fastfetch déjà installé."
+    fi
+else
+    info "Ignoré (--no-dnf)."
+fi
+
+# --- Polices -----------------------------------------------------------------
+step "Polices : Doto, Space Grotesk, Space Mono"
+mkdir -p "$DATA/fonts/noth-os"
+cp -f "$REPO"/theme/fonts/*/*.ttf "$DATA/fonts/noth-os/"
+fc-cache -f "$DATA/fonts/noth-os" >/dev/null
+info "Polices installées."
+
+GROTESK="Space Grotesk,10,-1,5,400,0,0,0,0,0,0,0,0,0,0,1"
+GROTESK_SMALL="Space Grotesk,8,-1,5,400,0,0,0,0,0,0,0,0,0,0,1"
+GROTESK_TITLE="Space Grotesk,10,-1,5,600,0,0,0,0,0,0,0,0,0,0,1"
+MONO="Space Mono,10,-1,5,400,0,0,0,0,0,0,0,0,0,0,1"
+kwriteconfig6 --file kdeglobals --group General --key font "$GROTESK"
+kwriteconfig6 --file kdeglobals --group General --key menuFont "$GROTESK"
+kwriteconfig6 --file kdeglobals --group General --key toolBarFont "$GROTESK"
+kwriteconfig6 --file kdeglobals --group General --key smallestReadableFont "$GROTESK_SMALL"
+kwriteconfig6 --file kdeglobals --group General --key fixed "$MONO"
+kwriteconfig6 --file kdeglobals --group WM --key activeFont "$GROTESK_TITLE"
+
+# --- Couleurs ----------------------------------------------------------------
+step "Jeu de couleurs Noth OS"
+mkdir -p "$DATA/color-schemes"
+cp -f "$REPO/theme/colors/NothOS.colors" "$DATA/color-schemes/"
+plasma-apply-desktoptheme breeze-dark >/dev/null 2>&1 || true
+plasma-apply-colorscheme NothOS >/dev/null
+info "Couleurs appliquées (noir, blanc, gris, accent rouge)."
+
+# --- Fond d'écran ------------------------------------------------------------
+step "Fond d'écran à points"
+mkdir -p "$DATA/wallpapers"
+rm -rf "$DATA/wallpapers/NothOS"
+cp -r "$REPO/theme/wallpaper/NothOS" "$DATA/wallpapers/NothOS"
+plasma-apply-wallpaperimage "$DATA/wallpapers/NothOS" >/dev/null
+kwriteconfig6 --file kscreenlockerrc --group Greeter --group Wallpaper --group org.kde.image --group General \
+    --key Image "file://$DATA/wallpapers/NothOS/contents/images/3840x2160.png"
+info "Bureau et écran de verrouillage."
+
+# --- Fenêtres (KWin) ---------------------------------------------------------
+step "Fenêtres façon macOS"
+# Boutons à gauche : fermer, réduire, agrandir
+kwriteconfig6 --file kwinrc --group org.kde.kdecoration2 --key ButtonsOnLeft "XIA"
+kwriteconfig6 --file kwinrc --group org.kde.kdecoration2 --key ButtonsOnRight ""
+# Effet « génie » à la réduction
+kwriteconfig6 --file kwinrc --group Plugins --key magiclampEnabled true
+kwriteconfig6 --file kwinrc --group Plugins --key squashEnabled false
+gdbus call --session --dest org.kde.KWin --object-path /KWin --method org.kde.KWin.reconfigure >/dev/null 2>&1 \
+    || warn "KWin n'a pas pu recharger : déconnecte-toi puis reconnecte-toi."
+info "Boutons à gauche et effet génie activés."
+
+# --- Terminal ----------------------------------------------------------------
+step "Terminal : profil Konsole, invite et fastfetch"
+mkdir -p "$DATA/konsole" "$CONF/fastfetch" "$CONF/noth-os"
+cp -f "$REPO/theme/konsole/NothOS.profile" "$REPO/theme/konsole/NothOS.colorscheme" "$DATA/konsole/"
+kwriteconfig6 --file konsolerc --group "Desktop Entry" --key DefaultProfile "NothOS.profile"
+cp -f "$REPO/theme/fastfetch/config.jsonc" "$REPO/theme/fastfetch/noth-logo.txt" "$CONF/fastfetch/"
+cp -f "$REPO/theme/shell/prompt.sh" "$CONF/noth-os/prompt.sh"
+MARK="# >>> noth-os >>>"
+if ! grep -qF "$MARK" "$HOME/.bashrc" 2>/dev/null; then
+    {
+        printf '\n%s\n' "$MARK"
+        printf '[ -f "%s" ] && . "%s"\n' "$CONF/noth-os/prompt.sh" "$CONF/noth-os/prompt.sh"
+        printf '%s\n' "# <<< noth-os <<<"
+    } >> "$HOME/.bashrc"
+fi
+info "Ouvre un nouveau Konsole pour voir le résultat."
+
+# --- Widgets -----------------------------------------------------------------
+step "Widgets"
+for w in "$REPO"/shell/widgets/*/; do
+    id="$(basename "$w")"
+    if kpackagetool6 --type Plasma/Applet --show "$id" >/dev/null 2>&1; then
+        kpackagetool6 --type Plasma/Applet --upgrade "$w" >/dev/null
+        info "Mis à jour : $id"
+    else
+        kpackagetool6 --type Plasma/Applet --install "$w" >/dev/null
+        info "Installé : $id"
+    fi
+done
+
+# Ajoute l'horloge à points sur le bureau si elle n'y est pas déjà
+JS='desktops().forEach(function (d) {
+    if (d.widgets("org.nothos.dotclock").length === 0) {
+        d.addWidget("org.nothos.dotclock", 40, 60, 320, 160);
+    }
+});'
+if gdbus call --session --dest org.kde.plasmashell --object-path /PlasmaShell \
+        --method org.kde.PlasmaShell.evaluateScript "$JS" >/dev/null 2>&1; then
+    info "Horloge à points ajoutée sur le bureau."
+else
+    warn "Ajoute l'horloge à la main : clic droit sur le bureau → Ajouter des widgets → « Horloge à points »."
+fi
+
+# --- Fin ---------------------------------------------------------------------
+date -Iseconds > "$STATE/installed"
+printf '\n%s●%s %sNoth OS est installé.%s\n' "$RED" "$RST" "$BOLD" "$RST"
+info "Si quelque chose n'a pas changé (polices des titres, boutons), déconnecte-toi puis reconnecte-toi."
+info "Pour tout annuler : bash uninstall.sh"

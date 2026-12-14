@@ -1,0 +1,18 @@
+{
+    "KPackageStructure": "Plasma/Applet",
+    "KPlugin": {
+        "Authors": [
+            {
+                "Name": "Noth OS"
+            }
+        ],
+        "Category": "Date and Time",
+        "Description": "Horloge en matrice de points — Noth OS",
+        "Icon": "preferences-system-time",
+        "Id": "org.nothos.dotclock",
+        "License": "GPL-2.0-or-later",
+        "Name": "Horloge à points",
+        "Version": "0.1"
+    },
+    "X-Plasma-API-Minimum-Version": "6.0"
+}

@@ -1,0 +1,12 @@
+{
+    "KPlugin": {
+        "Authors": [
+            {
+                "Name": "Noth OS"
+            }
+        ],
+        "Id": "NothOS",
+        "License": "CC-BY-SA-4.0",
+        "Name": "Noth OS — Points"
+    }
+}

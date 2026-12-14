@@ -1,0 +1,60 @@
+# Développer et tester Noth OS
+
+## Ce qui est en place (version 0.1)
+
+| Partie | Fichiers | Ce que ça fait |
+|---|---|---|
+| Polices | `theme/fonts/` | Doto, Space Grotesk, Space Mono (licence OFL, incluses dans le dépôt) |
+| Couleurs | `theme/colors/NothOS.colors` | Jeu de couleurs KDE : noir, blanc, gris, accent `#E3242B` |
+| Fond d'écran | `theme/wallpaper/NothOS/` | Grille de points avec lueurs rouge et blanche (bureau et verrouillage) |
+| Fenêtres | dans `install.sh` | Boutons à gauche (fermer, réduire, agrandir), effet génie (Magic Lamp) |
+| Terminal | `theme/konsole/`, `theme/fastfetch/`, `theme/shell/prompt.sh` | Profil Konsole Space Mono, invite avec chevron rouge, fastfetch avec le logo à points |
+| Widget | `shell/widgets/org.nothos.dotclock/` | Horloge en matrice de points 5×7 (plasmoïde Plasma 6) |
+| Outils | `tools/gen_wallpaper.py` | Régénère le fond d'écran |
+
+## Tester dans la machine virtuelle
+
+Une fois Fedora KDE installé dans la VM, ouvre **Konsole** et tape :
+
+```bash
+sudo dnf install -y git
+git clone https://github.com/samy5aaaaaa/noth-os.git
+cd noth-os
+bash install.sh
+```
+
+GitHub te demandera de te connecter, puisque le dépôt est privé. Utilise ton nom d'utilisateur et un **jeton d'accès** (GitHub → Settings → Developer settings → Personal access tokens) à la place du mot de passe, ou installe `gh` et lance `gh auth login`.
+
+Ensuite :
+- ouvre un **nouveau Konsole** pour voir l'invite et fastfetch ;
+- l'horloge à points apparaît en haut à gauche du bureau ;
+- si les polices des titres ou les boutons n'ont pas changé, **déconnecte-toi puis reconnecte-toi**.
+
+> Astuce : prends un **instantané** de la VM avant `bash install.sh`. Si quelque chose se passe mal, tu reviens en arrière en un clic.
+
+## Récupérer une nouvelle version
+
+```bash
+cd ~/noth-os
+git pull
+bash install.sh
+```
+
+Le script peut être relancé autant de fois que tu veux : il met à jour ce qui a changé.
+
+## Tout annuler
+
+```bash
+cd ~/noth-os
+bash uninstall.sh
+```
+
+Le script restaure les réglages sauvegardés lors de la première installation (`~/.local/share/noth-os/backup`).
+
+## Modifier un widget
+
+1. Modifie les fichiers dans `shell/widgets/<nom-du-widget>/`.
+2. Relance `bash install.sh` : il met le widget à jour.
+3. Si le changement n'apparaît pas, redémarre le bureau : `systemctl --user restart plasma-plasmashell`.
+
+Pour voir les erreurs d'un widget : `journalctl --user -f | grep -i qml`.

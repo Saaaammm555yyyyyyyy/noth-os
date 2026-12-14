@@ -4,10 +4,8 @@
 
 ![Bureau Noth OS](design/maquettes/01-bureau.png)
 
-> **Statut : conception.** Les maquettes sont terminées ; le développement commence.
+> **Statut : développement (v0.1, à tester).** Thème, terminal et premier widget pour Fedora KDE Plasma.
 > Projet personnel et indépendant, **sans lien avec Nothing Technology Ltd.** « Nothing » et « Nothing OS » sont des marques de leurs propriétaires.
-
-> Auteur : **Samy**
 
 ---
 
@@ -18,10 +16,11 @@
 3. [Charte graphique](#charte-graphique)
 4. [Fonctionnalités prévues](#fonctionnalités-prévues)
 5. [Approche technique](#approche-technique)
-6. [Structure du dépôt](#structure-du-dépôt)
-7. [Environnement de test](#environnement-de-test)
-8. [Feuille de route](#feuille-de-route)
-9. [Inspirations et crédits](#inspirations-et-crédits)
+6. [Installer la version de développement](#installer-la-version-de-développement)
+7. [Structure du dépôt](#structure-du-dépôt)
+8. [Environnement de test](#environnement-de-test)
+9. [Feuille de route](#feuille-de-route)
+10. [Inspirations et crédits](#inspirations-et-crédits)
 
 ---
 
@@ -126,7 +125,7 @@ Noth OS n'est pas écrit à partir de zéro : un noyau **Linux** gère le matér
 
 | Brique | Choix envisagé |
 |---|---|
-| Base | Linux + **KDE Plasma** (menu global, effet Magic Lamp, widgets QML), puis remplacement progressif des éléments par un shell maison |
+| Base | **Fedora KDE Plasma** (Plasma 6) : menu global, effet Magic Lamp, widgets QML, puis remplacement progressif des éléments par un shell maison |
 | Widgets et shell | QML / Qt (KDE Plasma) |
 | Écouteurs Nothing | [`nothing-ear`](https://github.com/pedrordgs/nothing-ear) ou protocole RFCOMM rétro-ingénié par la communauté |
 | Téléphone | [KDE Connect](https://kdeconnect.kde.org) : notifications, batterie, réponses aux messages |
@@ -136,17 +135,42 @@ Noth OS n'est pas écrit à partir de zéro : un noyau **Linux** gère le matér
 
 ---
 
+## Installer la version de développement
+
+Sur **Fedora KDE Plasma** (dans une machine virtuelle de préférence) :
+
+```bash
+sudo dnf install -y git
+git clone https://github.com/samy5aaaaaa/noth-os.git
+cd noth-os
+bash install.sh
+```
+
+Pour tout annuler : `bash uninstall.sh`. Détails, mise à jour et dépannage : [docs/DEVELOPPEMENT.md](docs/DEVELOPPEMENT.md).
+
+---
+
 ## Structure du dépôt
 
 ```
 noth-os/
 ├── README.md
+├── install.sh            → applique Noth OS (thème, terminal, widgets)
+├── uninstall.sh          → retire tout et restaure les réglages d'avant
+├── docs/                 → documentation de développement
 ├── design/
-│   └── maquettes/   → captures des maquettes
-├── shell/           → widgets, dock, barre de menus (QML)
-├── theme/           → couleurs, polices, fond d'écran à points, icônes
-├── scripts/         → installation, scrcpy, nothing-ear, KDE Connect
-└── iso/             → recette de l'image d'installation
+│   └── maquettes/        → captures des maquettes
+├── theme/
+│   ├── fonts/            → Doto, Space Grotesk, Space Mono (OFL)
+│   ├── colors/           → jeu de couleurs KDE
+│   ├── wallpaper/        → fond d'écran à points
+│   ├── konsole/          → profil et couleurs du terminal
+│   ├── fastfetch/        → infos système avec le logo à points
+│   └── shell/            → invite de commande
+├── shell/
+│   └── widgets/          → widgets du bureau (QML, Plasma 6)
+├── tools/                → outils (génération du fond d'écran…)
+└── iso/                  → recette de l'image d'installation (à venir)
 ```
 
 ---
@@ -168,10 +192,13 @@ Je travaille depuis plusieurs endroits, donc tout doit pouvoir se reconstruire d
 - [x] Maquettes des applications : Terminal, Réglages, Musique, Notes, Navigateur, Appareil photo
 - [x] Écran de verrouillage et lanceur
 - [x] Choix du nom : **Noth OS**
-- [ ] Mettre en place le dépôt, la machine virtuelle et la construction automatique de l'ISO
-- [ ] Installer KDE Plasma et appliquer le thème (couleurs, polices, fond à points)
+- [x] Mettre en place le dépôt et la machine virtuelle (Fedora KDE Plasma)
+- [x] Appliquer le thème : couleurs, polices, fond à points, boutons de fenêtre à gauche, effet génie
+- [x] Terminal : profil Konsole, invite, fastfetch avec le logo à points
+- [x] Premier widget : horloge à points
+- [ ] Construction automatique de l'ISO (GitHub Actions)
 - [ ] Dock et barre de menus façon macOS
-- [ ] Widgets : horloge à points, météo, batterie, musique
+- [ ] Widgets : météo, batterie, musique, réglages rapides
 - [ ] Widget écouteurs relié à `nothing-ear`
 - [ ] Widget téléphone relié à KDE Connect
 - [ ] Bascule caméra PC / téléphone avec `scrcpy`
@@ -192,4 +219,4 @@ Je travaille depuis plusieurs endroits, donc tout doit pouvoir se reconstruire d
 
 ## Licence
 
-À définir.
+À définir. Les polices incluses dans `theme/fonts/` sont sous licence SIL Open Font License (voir les fichiers `OFL.txt`).
