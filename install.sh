@@ -150,6 +150,8 @@ PY
         rm -f "$STYLE/$v/widgets/panel-background.svgz" "$STYLE/$v/widgets/panel-background.svg"
         cp -f "$REPO/theme/plasma-style/panel-background.svg" "$STYLE/$v/widgets/panel-background.svg"
     done
+    # Couleurs du style : survol translucide (gris fumé) au lieu du blanc de la sélection
+    cp -f "$REPO/theme/plasma-style/colors" "$STYLE/colors"
     # Pas de flou rectangulaire derrière le dock arrondi
     kwriteconfig6 --file "$STYLE/plasmarc" --group BlurBehindEffect --key enabled false
     kwriteconfig6 --file "$STYLE/plasmarc" --group ContrastEffect --key enabled false
@@ -260,9 +262,12 @@ if [ "$USE_LAYOUT" -eq 1 ]; then
     if gdbus call --session --dest org.kde.plasmashell --object-path /PlasmaShell \
             --method org.kde.PlasmaShell.evaluateScript "$LAYOUT_JS" >/dev/null 2>&1; then
         info "Barre du haut et dock en place (l'ancienne barre des tâches est retirée)."
+        info "Zone de notification rangée dans un tiroir caché : pousse la souris contre le bord droit."
     else
         warn "Impossible de modifier les panneaux automatiquement."
     fi
+    # Notifications en haut à droite (comme la maquette), la zone de notification étant dans le tiroir
+    kwriteconfig6 --file plasmanotifyrc --group Notifications --key PopupPosition 3
 else
     info "Barre du haut et dock ignorés (--no-layout)."
 fi
@@ -284,7 +289,6 @@ fi
 
 # --- Redémarrage du bureau ---------------------------------------------------
 # Plasma charge les polices et le code des widgets au démarrage : on le relance.
-# Pendant l'arrêt, on range les icônes de la zone de notification (sinon Plasma réécrit sa config).
 step "Redémarrage du bureau"
 sleep 2
 if systemctl --user stop plasma-plasmashell.service >/dev/null 2>&1; then
@@ -294,10 +298,6 @@ else
     STOPPED=kquit
 fi
 sleep 2
-if [ "$USE_LAYOUT" -eq 1 ] && [ -f "$CONF/plasma-org.kde.plasma.desktop-appletsrc" ]; then
-    python3 "$REPO/shell/layout/configure_tray.py" "$CONF/plasma-org.kde.plasma.desktop-appletsrc" \
-        | sed 's/^/  /' || warn "Zone de notification non réglée."
-fi
 if [ "$STOPPED" = systemd ]; then
     systemctl --user start plasma-plasmashell.service >/dev/null 2>&1 || (kstart plasmashell >/dev/null 2>&1 &)
 else

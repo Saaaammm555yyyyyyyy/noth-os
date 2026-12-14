@@ -36,7 +36,8 @@ Pour le téléphone : installe **KDE Connect** sur ton Nothing Phone (Play Store
 
 - **Deux colonnes** (`org.nothos.column`, côté gauche et côté droit) contiennent les cartes avec l'espacement exact de la maquette (300 px de large, 14 px d'écart). Sur un écran plus petit que 1440 × 900, elles se réduisent proportionnellement. Pour un rendu au pixel près, règle l'écran (ou la VM) en **1440 × 900**.
 - **Style Plasma « Noth OS »** : les panneaux sont transparents ; le dock dessine son verre arrondi et la barre du haut un bandeau fumé avec un liseré.
-- **Barre du haut** : logo à points (menu système), application active, menus, Wi-Fi / recherche / batterie, heure à points. Les autres icônes système (volume, Bluetooth, notifications…) sont rangées derrière une petite flèche.
+- **Barre du haut** : logo à points (menu système), application active, menus (sur le bureau : Fichier, Édition, Affichage, Aller, Fenêtre, Aide), Wi-Fi / recherche / batterie, heure à points.
+- **Tiroir caché** : la zone de notification de Plasma (notifications, volume, presse-papiers, Bluetooth…) est rangée sur le bord droit de l’écran, invisible ; elle glisse quand la souris pousse contre le bord droit. Elle reste indispensable : c’est elle qui affiche les notifications (téléphone compris) et gère les touches de volume. Les notifications apparaissent en haut à droite.
 - **Polices et code** : `install.sh` relance le bureau à la fin, sinon Plasma garde les anciennes polices et l'ancien code des widgets en mémoire.
 - Les cartes existent aussi en widgets séparés (clic droit sur le bureau → Ajouter des widgets → « Noth OS ») pour composer un bureau différent.
 

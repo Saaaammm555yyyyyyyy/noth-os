@@ -1,6 +1,8 @@
 // Noth OS — disposition des barres (script de Plasma, lancé par install.sh)
 //  - barre du haut : logo à points (menu système), application active, menus de l'application,
-//    zone de notification réduite, Wi-Fi / recherche / batterie, date et heure à points
+//    Wi-Fi / recherche / batterie, date et heure à points
+//  - tiroir caché sur le bord droit : la zone de notification de Plasma (notifications, volume,
+//    presse-papiers…), invisible tant que la souris ne pousse pas contre le bord droit
 //  - dock en bas : centré, ajusté à son contenu ; il dessine lui-même son verre arrondi
 
 // Retire les panneaux existants (la configuration d'origine est sauvegardée par install.sh)
@@ -18,28 +20,6 @@ bar.addWidget("org.nothos.appname");
 bar.addWidget("org.kde.plasma.appmenu");
 bar.addWidget("org.kde.plasma.panelspacer");
 
-// Zone de notification : gardée (notifications, volume, Bluetooth…) mais toutes ses icônes
-// sont rangées derrière la petite flèche, pour n'afficher que Wi-Fi, recherche et batterie.
-var tray = bar.addWidget("org.kde.plasma.systemtray");
-try {
-    var trayId = tray.readConfig("SystrayContainmentId");
-    var trayContainment = desktopById(trayId);
-    trayContainment.currentConfigGroup = ["General"];
-    trayContainment.writeConfig("hiddenItems", [
-        "org.kde.plasma.notifications", "org.kde.plasma.networkmanagement", "org.kde.plasma.battery",
-        "org.kde.plasma.volume", "org.kde.plasma.clipboard", "org.kde.plasma.devicenotifier",
-        "org.kde.plasma.bluetooth", "org.kde.plasma.brightness", "org.kde.plasma.keyboardindicator",
-        "org.kde.kscreen", "org.kde.plasma.mediacontroller", "org.kde.plasma.printmanager",
-        "org.kde.plasma.manage-inputmethod", "org.kde.plasma.keyboardlayout", "org.kde.plasma.cameraindicator",
-        "org.kde.plasma.vault", "org.kde.discovernotifier", "org.kde.kdeconnect", "org.kde.plasma.weather",
-        "org.kde.plasma.nightcolorcontrol", "org.kde.plasma.nightlight", "org.kde.plasma.powerprofiles"
-    ]);
-    trayContainment.writeConfig("shownItems", []);
-    trayContainment.writeConfig("showAllItems", false);
-} catch (e) {
-    print("Noth OS : réglage de la zone de notification impossible : " + e);
-}
-
 bar.addWidget("org.nothos.status");
 bar.addWidget("org.nothos.menuclock");
 
@@ -52,3 +32,16 @@ dock.lengthMode = "fit";
 dock.floating = false;
 dock.hiding = "none";
 dock.addWidget("org.nothos.dock");
+
+// --- Tiroir caché (bord droit) ---------------------------------------------
+// La zone de notification doit exister : c'est elle qui affiche les notifications
+// (téléphone compris) et gère les touches de volume. Elle n'apparaît que si la souris
+// pousse contre le bord droit de l'écran.
+var drawer = new Panel;
+drawer.location = "right";
+drawer.height = 40;
+drawer.alignment = "center";
+drawer.lengthMode = "fit";
+drawer.floating = false;
+drawer.hiding = "autohide";
+drawer.addWidget("org.kde.plasma.systemtray");
