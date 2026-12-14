@@ -160,6 +160,30 @@ else
     warn "Style Breeze introuvable : barres laissées au style par défaut."
 fi
 
+# --- Thème d'icônes Noth OS ---------------------------------------------------
+# Hérite du thème d'icônes actuel ; remplace seulement la petite flèche de la zone de
+# notification (arrow-down-symbolic) par une icône vide, pour une barre du haut identique à la maquette.
+step "Thème d'icônes"
+CURRENT_ICONS="$(kreadconfig6 --file kdeglobals --group Icons --key Theme 2>/dev/null || true)"
+case "$CURRENT_ICONS" in ""|NothOS) CURRENT_ICONS="breeze-dark" ;; esac
+ICONS="$DATA/icons/NothOS"
+rm -rf "$ICONS"
+for d in actions/16 actions/22 actions/24 actions/symbolic; do
+    mkdir -p "$ICONS/$d"
+    cp -f "$REPO/theme/icon-theme/empty.svg" "$ICONS/$d/arrow-down-symbolic.svg"
+done
+{
+    printf '[Icon Theme]\nName=Noth OS\nComment=Icones de Noth OS (herite de %s)\n' "$CURRENT_ICONS"
+    printf 'Inherits=%s,breeze,hicolor\n' "$CURRENT_ICONS"
+    printf 'Directories=actions/16,actions/22,actions/24,actions/symbolic\n\n'
+    printf '[actions/16]\nSize=16\nContext=Actions\nType=Fixed\n\n'
+    printf '[actions/22]\nSize=22\nContext=Actions\nType=Fixed\n\n'
+    printf '[actions/24]\nSize=24\nContext=Actions\nType=Fixed\n\n'
+    printf '[actions/symbolic]\nSize=16\nMinSize=8\nMaxSize=512\nContext=Actions\nType=Scalable\n'
+} > "$ICONS/index.theme"
+kwriteconfig6 --file kdeglobals --group Icons --key Theme NothOS
+info "Icônes de ton thème ($CURRENT_ICONS), flèche de la zone de notification masquée."
+
 # --- Fond d'écran ------------------------------------------------------------
 step "Fond d'écran à points"
 mkdir -p "$DATA/wallpapers"
@@ -259,15 +283,27 @@ else
 fi
 
 # --- Redémarrage du bureau ---------------------------------------------------
-# Plasma charge les polices et le code des widgets au démarrage : on le relance
+# Plasma charge les polices et le code des widgets au démarrage : on le relance.
+# Pendant l'arrêt, on range les icônes de la zone de notification (sinon Plasma réécrit sa config).
 step "Redémarrage du bureau"
 sleep 2
-if systemctl --user restart plasma-plasmashell.service >/dev/null 2>&1; then
-    info "Bureau relancé."
+if systemctl --user stop plasma-plasmashell.service >/dev/null 2>&1; then
+    STOPPED=systemd
 else
-    (kquitapp6 plasmashell >/dev/null 2>&1; sleep 2; kstart plasmashell >/dev/null 2>&1 &) || true
-    info "Bureau relancé."
+    kquitapp6 plasmashell >/dev/null 2>&1 || true
+    STOPPED=kquit
 fi
+sleep 2
+if [ "$USE_LAYOUT" -eq 1 ] && [ -f "$CONF/plasma-org.kde.plasma.desktop-appletsrc" ]; then
+    python3 "$REPO/shell/layout/configure_tray.py" "$CONF/plasma-org.kde.plasma.desktop-appletsrc" \
+        | sed 's/^/  /' || warn "Zone de notification non réglée."
+fi
+if [ "$STOPPED" = systemd ]; then
+    systemctl --user start plasma-plasmashell.service >/dev/null 2>&1 || (kstart plasmashell >/dev/null 2>&1 &)
+else
+    (kstart plasmashell >/dev/null 2>&1 &)
+fi
+info "Bureau relancé."
 
 # --- Fin ---------------------------------------------------------------------
 date -Iseconds > "$STATE/installed"

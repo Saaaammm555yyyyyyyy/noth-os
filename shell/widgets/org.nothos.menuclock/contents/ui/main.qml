@@ -39,9 +39,12 @@ PlasmoidItem {
             text: root.label
             color: "#F2F2F2"
             font.family: "Doto"
-            font.weight: Font.Bold
+            font.weight: Font.Black
             font.pixelSize: 15
             font.letterSpacing: 0.6
+            // Rendu Qt en niveaux de gris : pas de franges colorées sur les points (lissage sous-pixel)
+            renderType: Text.QtRendering
+            font.hintingPreference: Font.PreferNoHinting
         }
     }
 }

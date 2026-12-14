@@ -46,7 +46,8 @@ PlasmoidItem {
             color: "#F2F2F2"
             font.family: "Space Grotesk"
             font.pixelSize: 13
-            font.weight: Font.DemiBold
+            font.weight: Font.Bold
+            renderType: Text.QtRendering
         }
     }
 }

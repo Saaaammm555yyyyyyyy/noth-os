@@ -47,15 +47,16 @@ PlasmoidItem {
                 model: [[3, 3], [9, 3], [15, 3], [3, 9], [15, 9], [3, 15], [9, 15], [15, 15]]
                 delegate: Rectangle {
                     required property var modelData
-                    x: modelData[0] - 1.6
-                    y: modelData[1] - 1.6
-                    width: 3.2
-                    height: 3.2
-                    radius: 1.6
+                    x: modelData[0] - 1.5
+                    y: modelData[1] - 1.5
+                    width: 3
+                    height: 3
+                    radius: 1.5
+                    antialiasing: true
                     color: "#F2F2F2"
                 }
             }
-            Rectangle { x: 9 - 1.8; y: 9 - 1.8; width: 3.6; height: 3.6; radius: 1.8; color: "#E3242B" }
+            Rectangle { x: 9 - 1.7; y: 9 - 1.7; width: 3.4; height: 3.4; radius: 1.7; antialiasing: true; color: "#E3242B" }
         }
 
         MouseArea {

@@ -32,7 +32,7 @@ for w in "$REPO"/shell/widgets/*/; do
 done
 
 step "Retrait du thème"
-rm -rf "$DATA/fonts/noth-os" "$DATA/wallpapers/NothOS" "$CONF/noth-os" "$DATA/plasma/desktoptheme/noth-os"
+rm -rf "$DATA/fonts/noth-os" "$DATA/wallpapers/NothOS" "$CONF/noth-os" "$DATA/plasma/desktoptheme/noth-os" "$DATA/icons/NothOS"
 rm -f "$DATA/color-schemes/NothOS.colors" "$DATA/konsole/NothOS.profile" "$DATA/konsole/NothOS.colorscheme"
 rm -f "$CONF/fastfetch/config.jsonc" "$CONF/fastfetch/noth-logo.txt"
 command -v fc-cache >/dev/null 2>&1 && fc-cache -f >/dev/null 2>&1 || true
