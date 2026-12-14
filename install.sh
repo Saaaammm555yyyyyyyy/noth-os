@@ -114,9 +114,51 @@ kwriteconfig6 --file kdeglobals --group WM --key activeFont "$GROTESK_TITLE"
 step "Jeu de couleurs Noth OS"
 mkdir -p "$DATA/color-schemes"
 cp -f "$REPO/theme/colors/NothOS.colors" "$DATA/color-schemes/"
-plasma-apply-desktoptheme breeze-dark >/dev/null 2>&1 || true
 plasma-apply-colorscheme NothOS >/dev/null
 info "Couleurs appliquées (noir, blanc, gris, accent rouge)."
+
+# --- Style Plasma Noth OS (barres) -------------------------------------------
+step "Style Plasma Noth OS"
+STYLE="$DATA/plasma/desktoptheme/noth-os"
+BASE=""
+for b in /usr/share/plasma/desktoptheme/breeze-dark /usr/share/plasma/desktoptheme/default; do
+    [ -d "$b" ] && { BASE="$b"; break; }
+done
+if [ -n "$BASE" ]; then
+    rm -rf "$STYLE"
+    mkdir -p "$(dirname "$STYLE")"
+    cp -r "$BASE" "$STYLE"
+    # Identité du style
+    python3 - "$STYLE" <<'PY'
+import json, os, sys
+d = sys.argv[1]
+p = os.path.join(d, "metadata.json")
+m = json.load(open(p)) if os.path.exists(p) else {}
+k = m.setdefault("KPlugin", {})
+k["Id"] = "noth-os"
+k["Name"] = "Noth OS"
+k["Description"] = "Style Plasma de Noth OS"
+for key in list(k):
+    if key.startswith("Name[") or key.startswith("Description["):
+        del k[key]
+json.dump(m, open(p, "w"), ensure_ascii=False, indent=4)
+PY
+    rm -f "$STYLE/metadata.desktop"
+    # Fond des panneaux (normal, opaque et translucide)
+    for v in "" opaque translucent; do
+        mkdir -p "$STYLE/$v/widgets"
+        rm -f "$STYLE/$v/widgets/panel-background.svgz" "$STYLE/$v/widgets/panel-background.svg"
+        cp -f "$REPO/theme/plasma-style/panel-background.svg" "$STYLE/$v/widgets/panel-background.svg"
+    done
+    # Pas de flou rectangulaire derrière le dock arrondi
+    kwriteconfig6 --file "$STYLE/plasmarc" --group BlurBehindEffect --key enabled false
+    kwriteconfig6 --file "$STYLE/plasmarc" --group ContrastEffect --key enabled false
+    kwriteconfig6 --file "$STYLE/plasmarc" --group AdaptiveTransparency --key enabled false
+    plasma-apply-desktoptheme noth-os >/dev/null 2>&1 || warn "Style Plasma non appliqué."
+    info "Barres transparentes : le dock et la barre du haut dessinent le style de la maquette."
+else
+    warn "Style Breeze introuvable : barres laissées au style par défaut."
+fi
 
 # --- Fond d'écran ------------------------------------------------------------
 step "Fond d'écran à points"
@@ -159,13 +201,21 @@ info "Ouvre un nouveau Konsole pour voir le résultat."
 
 # --- Widgets -----------------------------------------------------------------
 step "Widgets"
+BUILD="$STATE/build"
+rm -rf "$BUILD"
+mkdir -p "$BUILD"
 for w in "$REPO"/shell/widgets/*/; do
     id="$(basename "$w")"
+    # Chaque widget reçoit les cartes partagées (shell/components) et leurs scripts
+    cp -r "$w" "$BUILD/$id"
+    cp -f "$REPO"/shell/components/*.qml "$BUILD/$id/contents/ui/"
+    mkdir -p "$BUILD/$id/contents/code"
+    cp -f "$REPO"/shell/components/code/*.sh "$BUILD/$id/contents/code/"
     if kpackagetool6 --type Plasma/Applet --show "$id" >/dev/null 2>&1; then
-        kpackagetool6 --type Plasma/Applet --upgrade "$w" >/dev/null
+        kpackagetool6 --type Plasma/Applet --upgrade "$BUILD/$id" >/dev/null
         info "Mis à jour : $id"
     else
-        kpackagetool6 --type Plasma/Applet --install "$w" >/dev/null
+        kpackagetool6 --type Plasma/Applet --install "$BUILD/$id" >/dev/null
         info "Installé : $id"
     fi
 done
@@ -195,11 +245,28 @@ fi
 
 # --- Widgets du bureau -------------------------------------------------------
 step "Widgets du bureau (disposition de la maquette)"
-if gdbus call --session --dest org.kde.plasmashell --object-path /PlasmaShell \
-        --method org.kde.PlasmaShell.evaluateScript "$(cat "$REPO/shell/layout/noth-desktop.js")" >/dev/null 2>&1; then
-    info "Horloge, météo, batterie, musique, téléphone, réglages rapides, agenda, écouteurs."
+shell_js() {
+    gdbus call --session --dest org.kde.plasmashell --object-path /PlasmaShell \
+        --method org.kde.PlasmaShell.evaluateScript "$(cat "$1")" >/dev/null 2>&1
+}
+shell_js "$REPO/shell/layout/noth-clear-desktop.js" || true
+sleep 1
+if shell_js "$REPO/shell/layout/noth-desktop.js"; then
+    info "Colonne de gauche : horloge, météo, batterie, musique, téléphone."
+    info "Colonne de droite : réglages rapides, agenda, écouteurs."
 else
     warn "Ajoute les widgets à la main : clic droit sur le bureau → Ajouter des widgets → « Noth OS »."
+fi
+
+# --- Redémarrage du bureau ---------------------------------------------------
+# Plasma charge les polices et le code des widgets au démarrage : on le relance
+step "Redémarrage du bureau"
+sleep 2
+if systemctl --user restart plasma-plasmashell.service >/dev/null 2>&1; then
+    info "Bureau relancé."
+else
+    (kquitapp6 plasmashell >/dev/null 2>&1; sleep 2; kstart plasmashell >/dev/null 2>&1 &) || true
+    info "Bureau relancé."
 fi
 
 # --- Fin ---------------------------------------------------------------------

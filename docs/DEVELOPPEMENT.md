@@ -1,8 +1,8 @@
 # Développer et tester Noth OS
 
-## Ce qui est en place (version 0.3)
+## Ce qui est en place (version 0.4)
 
-![Rendu du bureau v0.3](images/rendu-bureau-v0.3.png)
+![Rendu du bureau v0.4](images/rendu-bureau-v0.4.png)
 
 
 | Partie | Fichiers | Ce que ça fait |
@@ -32,7 +32,15 @@
 
 Pour le téléphone : installe **KDE Connect** sur ton Nothing Phone (Play Store) et appaire-le avec le PC (même réseau Wi-Fi).
 
-## Limites connues (v0.3)
+### Comment le bureau reproduit la maquette (v0.4)
+
+- **Deux colonnes** (`org.nothos.column`, côté gauche et côté droit) contiennent les cartes avec l'espacement exact de la maquette (300 px de large, 14 px d'écart). Sur un écran plus petit que 1440 × 900, elles se réduisent proportionnellement. Pour un rendu au pixel près, règle l'écran (ou la VM) en **1440 × 900**.
+- **Style Plasma « Noth OS »** : les panneaux sont transparents ; le dock dessine son verre arrondi et la barre du haut un bandeau fumé avec un liseré.
+- **Barre du haut** : logo à points (menu système), application active, menus, Wi-Fi / recherche / batterie, heure à points. Les autres icônes système (volume, Bluetooth, notifications…) sont rangées derrière une petite flèche.
+- **Polices et code** : `install.sh` relance le bureau à la fin, sinon Plasma garde les anciennes polices et l'ancien code des widgets en mémoire.
+- Les cartes existent aussi en widgets séparés (clic droit sur le bureau → Ajouter des widgets → « Noth OS ») pour composer un bureau différent.
+
+## Limites connues (v0.4)
 
 - Le grossissement du dock reste dans la hauteur du dock : les icônes ne dépassent pas au-dessus, comme sur macOS. Un vrai dépassement demandera une fenêtre de dock dédiée (prévu plus tard).
 - Les menus de la barre du haut s'affichent pour les applications KDE et Qt. Certaines applications (Firefox, applications GTK) gardent leurs menus dans leur fenêtre.

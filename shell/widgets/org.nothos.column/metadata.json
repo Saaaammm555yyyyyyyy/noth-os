@@ -1,0 +1,18 @@
+{
+    "KPackageStructure": "Plasma/Applet",
+    "KPlugin": {
+        "Authors": [
+            {
+                "Name": "Noth OS"
+            }
+        ],
+        "Category": "Miscellaneous",
+        "Description": "Colonne de widgets du bureau, disposée comme la maquette — Noth OS",
+        "Icon": "view-split-left-right",
+        "Id": "org.nothos.column",
+        "License": "GPL-2.0-or-later",
+        "Name": "Colonne Noth OS",
+        "Version": "0.4"
+    },
+    "X-Plasma-API-Minimum-Version": "6.0"
+}

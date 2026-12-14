@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  Noth OS — fond des panneaux Plasma (widgets/panel-background.svg)
+  - éléments sans préfixe : transparents (le dock dessine lui-même son verre arrondi)
+  - éléments « north- » : bandeau de la barre du haut (verre fumé + liseré blanc en bas)
+-->
+<svg xmlns="http://www.w3.org/2000/svg" width="40" height="40" viewBox="0 0 40 40">
+  <!-- Transparent : dock et tout panneau autre que la barre du haut -->
+  <rect id="topleft" x="0" y="0" width="1" height="1" fill="#000000" fill-opacity="0"/>
+  <rect id="top" x="1" y="0" width="1" height="1" fill="#000000" fill-opacity="0"/>
+  <rect id="topright" x="2" y="0" width="1" height="1" fill="#000000" fill-opacity="0"/>
+  <rect id="left" x="0" y="1" width="1" height="1" fill="#000000" fill-opacity="0"/>
+  <rect id="center" x="1" y="1" width="1" height="1" fill="#000000" fill-opacity="0"/>
+  <rect id="right" x="2" y="1" width="1" height="1" fill="#000000" fill-opacity="0"/>
+  <rect id="bottomleft" x="0" y="2" width="1" height="1" fill="#000000" fill-opacity="0"/>
+  <rect id="bottom" x="1" y="2" width="1" height="1" fill="#000000" fill-opacity="0"/>
+  <rect id="bottomright" x="2" y="2" width="1" height="1" fill="#000000" fill-opacity="0"/>
+
+  <!-- Barre du haut : rgba(20,20,20,0.6) et liseré blanc à 8 % -->
+  <rect id="north-topleft" x="10" y="10" width="1" height="1" fill="#141414" fill-opacity="0.6"/>
+  <rect id="north-top" x="11" y="10" width="1" height="1" fill="#141414" fill-opacity="0.6"/>
+  <rect id="north-topright" x="12" y="10" width="1" height="1" fill="#141414" fill-opacity="0.6"/>
+  <rect id="north-left" x="10" y="11" width="1" height="1" fill="#141414" fill-opacity="0.6"/>
+  <rect id="north-center" x="11" y="11" width="1" height="1" fill="#141414" fill-opacity="0.6"/>
+  <rect id="north-right" x="12" y="11" width="1" height="1" fill="#141414" fill-opacity="0.6"/>
+  <rect id="north-bottomleft" x="10" y="12" width="1" height="1" fill="#FFFFFF" fill-opacity="0.08"/>
+  <rect id="north-bottom" x="11" y="12" width="1" height="1" fill="#FFFFFF" fill-opacity="0.08"/>
+  <rect id="north-bottomright" x="12" y="12" width="1" height="1" fill="#FFFFFF" fill-opacity="0.08"/>
+</svg>

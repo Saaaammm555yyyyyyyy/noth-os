@@ -25,11 +25,17 @@ PlasmoidItem {
     readonly property color ink: "#F2F2F2"
     readonly property color accent: "#E3242B"
 
-    // Géométrie : les icônes grandissent vers le haut, dans l'épaisseur du panneau
-    readonly property real maxScale: Plasmoid.configuration.magnification ? 1.3 : 1.0
-    readonly property real dotZone: 12
-    readonly property real baseSize: Math.max(24, Math.floor((height - dotZone - 4) / maxScale))
-    readonly property real gap: Math.round(baseSize * 0.18)
+    // Géométrie (maquette) : verre arrondi de 24 px, 14 px au-dessus du bord de l'écran,
+    // marges 10 px en haut et 18 px en bas (point des applis ouvertes). Les icônes grossies
+    // dépassent au-dessus du verre, comme sur macOS (le panneau est plus haut que le verre).
+    readonly property real maxScale: Plasmoid.configuration.magnification ? 1.4 : 1.0
+    readonly property real glassBottom: 14
+    readonly property real padTop: 10
+    readonly property real padBottom: 18
+    readonly property real padSide: 14
+    readonly property real dotZone: glassBottom + padBottom
+    readonly property real baseSize: Math.max(24, Math.min(54, Math.floor((height - glassBottom - padTop - padBottom) / maxScale)))
+    readonly property real gap: 10
     readonly property int count: repeaterRef ? repeaterRef.count : 0
     readonly property real trashWidth: 1 + gap + baseSize
     // largeur au repos de toutes les icônes + séparateur + corbeille
@@ -38,7 +44,7 @@ PlasmoidItem {
     property real hoverX: -1
     property Repeater repeaterRef: null
 
-    Plasmoid.backgroundHints: PlasmaCore.Types.DefaultBackground
+    Plasmoid.backgroundHints: PlasmaCore.Types.NoBackground
     preferredRepresentation: fullRepresentation
 
     TaskManager.VirtualDesktopInfo { id: virtualDesktopInfo }
@@ -153,7 +159,7 @@ PlasmoidItem {
         id: dockArea
 
         readonly property real headroom: root.baseSize * (root.maxScale - 1) * 2
-        Layout.minimumWidth: root.restWidth + headroom + 24
+        Layout.minimumWidth: root.restWidth + headroom + root.padSide * 2 + 8
         Layout.preferredWidth: Layout.minimumWidth
         Layout.maximumWidth: Layout.minimumWidth
         Layout.fillHeight: true
@@ -170,6 +176,19 @@ PlasmoidItem {
             acceptedButtons: Qt.NoButton
             onPositionChanged: mouse => root.hoverX = mouse.x
             onExited: root.hoverX = -1
+        }
+
+        // Verre du dock (maquette : rgba(40,40,40,0.4), bordure blanche 14 %, rayon 24)
+        Rectangle {
+            anchors.bottom: parent.bottom
+            anchors.bottomMargin: root.glassBottom
+            anchors.horizontalCenter: row.horizontalCenter
+            width: row.width + root.padSide * 2
+            height: root.baseSize + root.padTop + root.padBottom
+            radius: 24
+            color: Qt.rgba(40 / 255, 40 / 255, 40 / 255, 0.40)
+            border.width: 1
+            border.color: Qt.rgba(1, 1, 1, 0.14)
         }
 
         Row {

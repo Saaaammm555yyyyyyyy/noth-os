@@ -4,7 +4,7 @@
 
 ![Bureau Noth OS](design/maquettes/01-bureau.png)
 
-> **Statut : développement (v0.3, à tester).** Le bureau complet de la maquette (barre du haut, dock, 8 widgets) pour Fedora KDE Plasma.
+> **Statut : développement (v0.4, à tester).** Le bureau de la maquette à l'identique (barre du haut, dock en verre, 8 widgets en deux colonnes) pour Fedora KDE Plasma.
 > Projet personnel et indépendant, **sans lien avec Nothing Technology Ltd.** « Nothing » et « Nothing OS » sont des marques de leurs propriétaires.
 
 ---
@@ -166,9 +166,13 @@ noth-os/
 │   ├── wallpaper/        → fond d'écran à points
 │   ├── konsole/          → profil et couleurs du terminal
 │   ├── fastfetch/        → infos système avec le logo à points
-│   └── shell/            → invite de commande
+│   ├── shell/            → invite de commande
+│   ├── icons/            → logo à points
+│   └── plasma-style/     → fond des panneaux (style Plasma Noth OS)
 ├── shell/
-│   └── widgets/          → widgets du bureau (QML, Plasma 6)
+│   ├── components/       → cartes partagées (horloge, météo, batterie…)
+│   ├── layout/           → disposition des barres et du bureau
+│   └── widgets/          → widgets Plasma 6 (colonnes, dock, barre du haut, cartes seules)
 ├── tools/                → outils (génération du fond d'écran…)
 └── iso/                  → recette de l'image d'installation (à venir)
 ```

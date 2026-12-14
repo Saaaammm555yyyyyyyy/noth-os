@@ -1,0 +1,18 @@
+{
+    "KPackageStructure": "Plasma/Applet",
+    "KPlugin": {
+        "Authors": [
+            {
+                "Name": "Noth OS"
+            }
+        ],
+        "Category": "System Information",
+        "Description": "Logo à points et menu système (comme le menu Pomme) — Noth OS",
+        "Icon": "start-here",
+        "Id": "org.nothos.logo",
+        "License": "GPL-2.0-or-later",
+        "Name": "Menu Noth OS",
+        "Version": "0.4"
+    },
+    "X-Plasma-API-Minimum-Version": "6.0"
+}

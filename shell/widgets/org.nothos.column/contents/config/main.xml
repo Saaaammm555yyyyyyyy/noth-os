@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<kcfg xmlns="http://www.kde.org/standards/kcfg/1.0"
+      xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+      xsi:schemaLocation="http://www.kde.org/standards/kcfg/1.0 http://www.kde.org/standards/kcfg/1.0/kcfg.xsd">
+    <kcfgfile name=""/>
+    <group name="General">
+        <!-- left : horloge, météo, batterie, musique, téléphone ; right : réglages rapides, agenda, écouteurs -->
+        <entry name="side" type="String"><default>left</default></entry>
+        <entry name="city" type="String"><default>Paris</default></entry>
+        <entry name="latitude" type="Double"><default>48.8566</default></entry>
+        <entry name="longitude" type="Double"><default>2.3522</default></entry>
+    </group>
+</kcfg>

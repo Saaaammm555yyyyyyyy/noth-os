@@ -1,33 +1,20 @@
-// Noth OS — widgets du bureau, aux positions de la maquette (lancé par install.sh)
-// Colonne de gauche à 32 px du bord, colonne de droite à 32 px du bord droit, largeur 300 px.
+// Noth OS — widgets du bureau disposés comme la maquette (lancé par install.sh)
+// Deux colonnes de 300 px (gauche et droite), à 32 px des bords et 28 px sous la barre du haut.
+// Les colonnes gardent l'espacement exact de la maquette et se réduisent si l'écran est petit.
 
-var LEFT = [
-    // [widget, x, y, largeur, hauteur]
-    ["org.nothos.dotclock", 32, 62, 300, 155],
-    ["org.nothos.weather", 32, 231, 143, 143],
-    ["org.nothos.battery", 189, 231, 143, 143],
-    ["org.nothos.music", 32, 388, 300, 164],
-    ["org.nothos.phone", 32, 566, 300, 208]
-];
-var RIGHT = [
-    ["org.nothos.quicksettings", 62, 251],
-    ["org.nothos.agenda", 327, 89],
-    ["org.nothos.earbuds", 430, 278]
-];
+var TOP = 28;         // sous la barre du haut (les coordonnées du bureau commencent sous la barre)
+var SIDE = 32;        // marge gauche / droite
+var BOTTOM_GAP = 130; // dock (116) + un peu d'air
 
 desktops().forEach(function (d) {
-    // Retire les anciens widgets Noth OS pour repartir d'une disposition propre
-    d.widgets().forEach(function (w) {
-        if (w.type.indexOf("org.nothos.") === 0)
-            w.remove();
-    });
+    var g = screenGeometry(d.screen);
+    var h = Math.max(300, g.height - 34 - TOP - BOTTOM_GAP);
 
-    var width = screenGeometry(d.screen).width;
+    var left = d.addWidget("org.nothos.column", SIDE, TOP, 300, h);
+    left.currentConfigGroup = ["General"];
+    left.writeConfig("side", "left");
 
-    LEFT.forEach(function (it) {
-        d.addWidget(it[0], it[1], it[2], it[3], it[4]);
-    });
-    RIGHT.forEach(function (it) {
-        d.addWidget(it[0], width - 32 - 300, it[1], 300, it[2]);
-    });
+    var right = d.addWidget("org.nothos.column", g.width - SIDE - 300, TOP, 300, h);
+    right.currentConfigGroup = ["General"];
+    right.writeConfig("side", "right");
 });
