@@ -7,6 +7,8 @@
 > **Statut : conception.** Les maquettes sont terminées ; le développement commence.
 > Projet personnel et indépendant, **sans lien avec Nothing Technology Ltd.** « Nothing » et « Nothing OS » sont des marques de leurs propriétaires.
 
+> Auteur : **Samy**
+
 ---
 
 ## Sommaire
