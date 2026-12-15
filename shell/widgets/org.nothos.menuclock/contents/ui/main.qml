@@ -11,7 +11,8 @@ PlasmoidItem {
     id: root
 
     property date now: new Date()
-    readonly property string label: (now.toLocaleDateString(Qt.locale(), "ddd d MMM") + " " + Qt.formatTime(now, "HH:mm")).toUpperCase()
+    // Sans les points des abréviations (« MAR. », « DÉC. ») : « MAR 15 DÉC 11:56 »
+    readonly property string label: (now.toLocaleDateString(Qt.locale(), "ddd d MMM").replace(/\./g, "") + " " + Qt.formatTime(now, "HH:mm")).toUpperCase()
 
     Plasmoid.backgroundHints: PlasmaCore.Types.NoBackground
     preferredRepresentation: fullRepresentation
