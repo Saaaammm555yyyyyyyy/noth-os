@@ -206,6 +206,20 @@ PlasmoidItem {
 
         Row {
             id: row
+            // La rangée est centrée : quand elle bouge, toutes les icônes bougent
+            onXChanged: republishAll.restart()
+            onYChanged: republishAll.restart()
+            Timer {
+                id: republishAll
+                interval: 200
+                onTriggered: {
+                    for (let i = 0; i < tasksRepeater.count; ++i) {
+                        const it = tasksRepeater.itemAt(i);
+                        if (it)
+                            it.publishGeometry();
+                    }
+                }
+            }
             anchors.bottom: parent.bottom
             anchors.bottomMargin: root.dotZone
             anchors.horizontalCenter: parent.horizontalCenter
@@ -234,6 +248,25 @@ PlasmoidItem {
                     function modelIndex() {
                         return tasksModel.makeModelIndex(index);
                     }
+
+                    // Indique à KWin où se trouve l'icône : la fenêtre réduite « tombe » dedans
+                    // (effet génie) et en ressort quand on la rouvre.
+                    function publishGeometry() {
+                        if (isLauncher || !task.window)
+                            return;
+                        const p = task.mapToGlobal(0, 0);
+                        tasksModel.requestPublishDelegateGeometry(modelIndex(),
+                            Qt.rect(Math.round(p.x), Math.round(p.y), Math.round(width), Math.round(height)), task);
+                    }
+                    Timer {
+                        id: publishTimer
+                        interval: 150
+                        onTriggered: task.publishGeometry()
+                    }
+                    onXChanged: publishTimer.restart()
+                    onWidthChanged: publishTimer.restart()
+                    onIsLauncherChanged: publishTimer.restart()
+                    Component.onCompleted: publishTimer.restart()
 
                     Tile {
                         width: root.baseSize

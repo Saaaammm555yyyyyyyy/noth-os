@@ -213,9 +213,18 @@ kwriteconfig6 --file kwinrc --group org.kde.kdecoration2 --key ButtonsOnRight ""
 # Effet « génie » à la réduction
 kwriteconfig6 --file kwinrc --group Plugins --key magiclampEnabled true
 kwriteconfig6 --file kwinrc --group Plugins --key squashEnabled false
+kwriteconfig6 --file kwinrc --group Effect-magiclamp --key AnimationDuration 280
+# Ouverture / fermeture : la fenêtre grandit en apparaissant et rétrécit en s'effaçant
+kwriteconfig6 --file kwinrc --group Plugins --key scaleEnabled true
+kwriteconfig6 --file kwinrc --group Plugins --key glideEnabled false
+kwriteconfig6 --file kwinrc --group Plugins --key kwin4_effect_fadeEnabled false
+kwriteconfig6 --file kwinrc --group Plugins --key fadeEnabled false
+kwriteconfig6 --file kwinrc --group Effect-scale --key Duration 220
+kwriteconfig6 --file kwinrc --group Effect-scale --key InScale 0.9
+kwriteconfig6 --file kwinrc --group Effect-scale --key OutScale 0.85
 gdbus call --session --dest org.kde.KWin --object-path /KWin --method org.kde.KWin.reconfigure >/dev/null 2>&1 \
     || warn "KWin n'a pas pu recharger : déconnecte-toi puis reconnecte-toi."
-info "Cadre Noth OS, boutons ronds à gauche et effet génie activés."
+info "Cadre Noth OS, boutons ronds, effet génie vers le dock et animation d'ouverture / fermeture."
 
 # --- Terminal ----------------------------------------------------------------
 step "Terminal : profil Konsole, invite et fastfetch"

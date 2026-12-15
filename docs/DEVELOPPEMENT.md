@@ -100,3 +100,8 @@ Pour voir les erreurs d'un widget : `journalctl --user -f | grep -i qml`.
 - **Konsole** : onglets en pilules (`theme/konsole/konsole-tabs.css`), toujours visibles, bouton « + », sans barre de menus ni barres d'outils ; halo rouge discret en bas à droite (`noth-terminal-glow.png`, fond d'image du schéma de couleurs).
 - **fastfetch** : logo 3 × 3 points (centre rouge), libellés en français, ligne « Thème » et « Police », pastilles de couleur rondes.
 - Limites : le titre affiché est le vrai titre de la fenêtre (KDE ne permet pas de le mettre en majuscules ni de le remplacer par « TERMINAL ») ; les onglets restent sur une ligne sous le titre (KDE ne peut pas les placer dans la barre de titre) ; Konsole n'a pas de barre d'état en bas.
+
+## Animations des fenêtres (v0.5.1)
+
+- **Réduire** : effet génie (magiclamp). Le dock publie la position de chaque icône (`requestPublishDelegateGeometry`), donc la fenêtre tombe dans son icône du dock et en ressort quand on la rouvre. Sans cette information, KWin l'envoyait vers le haut.
+- **Ouvrir / fermer** : effet « Échelle » (scale) : la fenêtre grandit légèrement en apparaissant et rétrécit en s'effaçant (220 ms). Les effets « Fondu » et « Glisser » sont désactivés pour ne pas se cumuler.
