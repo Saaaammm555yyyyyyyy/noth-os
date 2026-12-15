@@ -11,8 +11,10 @@ UseCustomCursorColor=true
 [General]
 Name=Noth OS
 Parent=FALLBACK/
+LocalTabTitleFormat=%n — %d
+RemoteTabTitleFormat=%u@%h
 TerminalCenter=false
-TerminalMargin=16
+TerminalMargin=24
 
 [Scrolling]
 ScrollBarPosition=2

@@ -1,0 +1,41 @@
+/* Noth OS — onglets de Konsole en pilules (comme la maquette du terminal)
+   Installé dans ~/.config/noth-os/konsole-tabs.css et activé dans konsolerc par install.sh */
+QTabWidget::pane { border: none; }
+QTabWidget::tab-bar { left: 12px; }
+
+QTabBar {
+    background: transparent;
+    qproperty-drawBase: 0;
+}
+QTabBar::tab {
+    color: #8A8A8A;
+    background: transparent;
+    border: 1px solid transparent;
+    border-radius: 14px;
+    padding: 5px 16px;
+    margin: 6px 3px 8px 3px;
+    font-family: "Space Grotesk";
+    font-size: 13px;
+    min-width: 40px;
+}
+QTabBar::tab:selected {
+    color: #F2F2F2;
+    background: rgba(255, 255, 255, 0.08);
+}
+QTabBar::tab:hover:!selected {
+    color: #C8C8C8;
+    background: rgba(255, 255, 255, 0.04);
+}
+
+/* Bouton « + » (nouvel onglet) : cercle à liseré */
+QToolButton {
+    background: transparent;
+    border: 1px solid rgba(255, 255, 255, 0.16);
+    border-radius: 13px;
+    min-width: 24px;
+    min-height: 24px;
+    max-width: 24px;
+    max-height: 24px;
+    margin: 6px 8px;
+}
+QToolButton:hover { background: rgba(255, 255, 255, 0.08); }

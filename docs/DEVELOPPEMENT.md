@@ -93,3 +93,10 @@ Le script restaure les réglages sauvegardés lors de la première installation 
 3. Si le changement n'apparaît pas, redémarre le bureau : `systemctl --user restart plasma-plasmashell`.
 
 Pour voir les erreurs d'un widget : `journalctl --user -f | grep -i qml`.
+
+## Fenêtres et terminal (v0.5)
+
+- **Cadre des fenêtres** : thème Aurorae `theme/window-decoration/NothOS`, généré par `tools/gen_decoration.py` (modifier le script puis le relancer plutôt que les SVG à la main). Boutons ronds à gauche : fermer en rouge plein, réduire et agrandir en cercles creux ; au survol ils se remplissent et montrent leur symbole (×, −, +). Fenêtre inactive : trois cercles gris. Coins hauts arrondis, liseré blanc très léger, titre à droite en police Doto.
+- **Konsole** : onglets en pilules (`theme/konsole/konsole-tabs.css`), toujours visibles, bouton « + », sans barre de menus ni barres d'outils ; halo rouge discret en bas à droite (`noth-terminal-glow.png`, fond d'image du schéma de couleurs).
+- **fastfetch** : logo 3 × 3 points (centre rouge), libellés en français, ligne « Thème » et « Police », pastilles de couleur rondes.
+- Limites : le titre affiché est le vrai titre de la fenêtre (KDE ne permet pas de le mettre en majuscules ni de le remplacer par « TERMINAL ») ; les onglets restent sur une ligne sous le titre (KDE ne peut pas les placer dans la barre de titre) ; Konsole n'a pas de barre d'état en bas.

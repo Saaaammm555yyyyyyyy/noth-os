@@ -33,7 +33,8 @@ done
 
 step "Retrait du thème"
 rm -rf "$DATA/fonts/noth-os" "$DATA/wallpapers/NothOS" "$CONF/noth-os" "$DATA/plasma/desktoptheme/noth-os" "$DATA/icons/NothOS"
-rm -f "$DATA/color-schemes/NothOS.colors" "$DATA/konsole/NothOS.profile" "$DATA/konsole/NothOS.colorscheme"
+rm -f "$DATA/color-schemes/NothOS.colors" "$DATA/konsole/NothOS.profile" "$DATA/konsole/NothOS.colorscheme" "$DATA/konsole/noth-terminal-glow.png"
+rm -rf "$DATA/aurorae/themes/NothOS"
 rm -f "$CONF/fastfetch/config.jsonc" "$CONF/fastfetch/noth-logo.txt"
 command -v fc-cache >/dev/null 2>&1 && fc-cache -f >/dev/null 2>&1 || true
 # Retire le bloc ajouté à ~/.bashrc

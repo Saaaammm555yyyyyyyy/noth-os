@@ -101,7 +101,8 @@ info "Polices installées."
 
 GROTESK="Space Grotesk,10,-1,5,400,0,0,0,0,0,0,0,0,0,0,1"
 GROTESK_SMALL="Space Grotesk,8,-1,5,400,0,0,0,0,0,0,0,0,0,0,1"
-GROTESK_TITLE="Space Grotesk,10,-1,5,600,0,0,0,0,0,0,0,0,0,0,1"
+# Titre des fenêtres en police à points (comme « TERMINAL » dans la maquette)
+GROTESK_TITLE="Doto,11,-1,5,900,0,0,0,0,0,0,0,0,0,0,1"
 MONO="Space Mono,10,-1,5,400,0,0,0,0,0,0,0,0,0,0,1"
 kwriteconfig6 --file kdeglobals --group General --key font "$GROTESK"
 kwriteconfig6 --file kdeglobals --group General --key menuFont "$GROTESK"
@@ -198,6 +199,14 @@ info "Bureau et écran de verrouillage."
 
 # --- Fenêtres (KWin) ---------------------------------------------------------
 step "Fenêtres façon macOS"
+# Cadre Noth OS (Aurorae) : boutons ronds, coins arrondis, titre à droite
+mkdir -p "$DATA/aurorae/themes"
+rm -rf "$DATA/aurorae/themes/NothOS"
+cp -r "$REPO/theme/window-decoration/NothOS" "$DATA/aurorae/themes/NothOS"
+kwriteconfig6 --file kwinrc --group org.kde.kdecoration2 --key library "org.kde.kwin.aurorae"
+kwriteconfig6 --file kwinrc --group org.kde.kdecoration2 --key theme "__aurorae__svg__NothOS"
+kwriteconfig6 --file kwinrc --group org.kde.kdecoration2 --key BorderSize "Normal"
+kwriteconfig6 --file kwinrc --group org.kde.kdecoration2 --key BorderSizeAuto false
 # Boutons à gauche : fermer, réduire, agrandir
 kwriteconfig6 --file kwinrc --group org.kde.kdecoration2 --key ButtonsOnLeft "XIA"
 kwriteconfig6 --file kwinrc --group org.kde.kdecoration2 --key ButtonsOnRight ""
@@ -206,13 +215,35 @@ kwriteconfig6 --file kwinrc --group Plugins --key magiclampEnabled true
 kwriteconfig6 --file kwinrc --group Plugins --key squashEnabled false
 gdbus call --session --dest org.kde.KWin --object-path /KWin --method org.kde.KWin.reconfigure >/dev/null 2>&1 \
     || warn "KWin n'a pas pu recharger : déconnecte-toi puis reconnecte-toi."
-info "Boutons à gauche et effet génie activés."
+info "Cadre Noth OS, boutons ronds à gauche et effet génie activés."
 
 # --- Terminal ----------------------------------------------------------------
 step "Terminal : profil Konsole, invite et fastfetch"
 mkdir -p "$DATA/konsole" "$CONF/fastfetch" "$CONF/noth-os"
-cp -f "$REPO/theme/konsole/NothOS.profile" "$REPO/theme/konsole/NothOS.colorscheme" "$DATA/konsole/"
+cp -f "$REPO/theme/konsole/NothOS.profile" "$REPO/theme/konsole/NothOS.colorscheme" \
+    "$REPO/theme/konsole/noth-terminal-glow.png" "$DATA/konsole/"
+# Halo rouge discret en bas à droite (chemin absolu obligatoire)
+kwriteconfig6 --file "$DATA/konsole/NothOS.colorscheme" --group General --key Wallpaper "$DATA/konsole/noth-terminal-glow.png"
 kwriteconfig6 --file konsolerc --group "Desktop Entry" --key DefaultProfile "NothOS.profile"
+# Onglets en pilules toujours visibles, bouton « + », pas de bouton de fermeture sur les onglets
+cp -f "$REPO/theme/konsole/konsole-tabs.css" "$CONF/noth-os/konsole-tabs.css"
+kwriteconfig6 --file konsolerc --group TabBar --key TabBarVisibility "AlwaysShowTabBar"
+kwriteconfig6 --file konsolerc --group TabBar --key TabBarPosition "Top"
+kwriteconfig6 --file konsolerc --group TabBar --key CloseTabButton "None"
+kwriteconfig6 --file konsolerc --group TabBar --key NewTabButton true
+kwriteconfig6 --file konsolerc --group TabBar --key ExpandTabWidth false
+kwriteconfig6 --file konsolerc --group TabBar --key TabBarUseUserStyleSheet true
+kwriteconfig6 --file konsolerc --group TabBar --key TabBarUserStyleSheetFile "file://$CONF/noth-os/konsole-tabs.css"
+# Ni barre de menus (les menus sont dans la barre du haut) ni barres d'outils
+kwriteconfig6 --file konsolerc --group KonsoleWindow --key ShowMenuBarByDefault false
+kwriteconfig6 --file konsolerc --group MainWindow --key MenuBar "Disabled"
+for tb in mainToolBar sessionToolbar; do
+    kwriteconfig6 --file konsolerc --group MainWindow --group "Toolbar $tb" --key Hidden true
+done
+# L'état mémorisé de la fenêtre réafficherait les barres d'outils : on l'oublie
+kwriteconfig6 --file konsolerc --group MainWindow --key State --delete
+STATE_RC="${XDG_STATE_HOME:-$HOME/.local/state}/konsolestaterc"
+[ -f "$STATE_RC" ] && kwriteconfig6 --file "$STATE_RC" --group MainWindow --key State --delete
 cp -f "$REPO/theme/fastfetch/config.jsonc" "$REPO/theme/fastfetch/noth-logo.txt" "$CONF/fastfetch/"
 cp -f "$REPO/theme/shell/prompt.sh" "$CONF/noth-os/prompt.sh"
 MARK="# >>> noth-os >>>"
@@ -223,7 +254,7 @@ if ! grep -qF "$MARK" "$HOME/.bashrc" 2>/dev/null; then
         printf '%s\n' "# <<< noth-os <<<"
     } >> "$HOME/.bashrc"
 fi
-info "Ouvre un nouveau Konsole pour voir le résultat."
+info "Ferme tous les Konsole puis rouvre-en un pour voir le résultat."
 
 # --- Widgets -----------------------------------------------------------------
 step "Widgets"
